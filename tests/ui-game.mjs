@@ -125,7 +125,7 @@ const staged = () => position({ hands: [['1', '6', '10', '14', '18'], ['3', '7',
 // ---------- the screens: what may be named, the Quit button, the Scribes ----------
 const vmOf = (ctl, extra = {}) => makeVm({ ctl, ui: { selected: null, preview: null, note: '', panels: {}, options: {}, frame: null, modal: null, endClosed: false }, board: boardFromState(ctl.state, ctl.humanSeats), log: ctl.log.map((l) => ({ text: l.text, kind: 'info' })), ...extra });
 {
-  let decisions = 0; let named = ''; let hidden = ''; let quit = ''; let strayCaught = ''; let ticks = 0; let bare = 0; let wrong = '';
+  let decisions = 0; let named = ''; let hidden = ''; let quit = ''; let strayCaught = ''; let crossed = 0; let badCross = ''; let ticks = 0; let bare = 0; let wrong = '';
   for (let g = 0; g < 8; g++) {
     const ctl = createController({ seats: [{ type: 'human', name: 'Charles' }, { type: 'easy', name: 'Loretta' }], seed: 40 + g, autoPlayForced: false });
     while (!ctl.isFinished()) {
@@ -142,6 +142,19 @@ const vmOf = (ctl, extra = {}) => makeVm({ ctl, ui: { selected: null, preview: n
       for (const c of [...st.hands[1], ...st.draw.filter((x) => x !== SCRIBE)]) if (all.includes(cardFace(c)) && !hidden) hidden = cardFace(c);
       const caught = new Set(st.piles.flat().map(cardFace));
       for (const m of sideHtml(vm).matchAll(/data-face="(card-\d\d)"/g)) if (!caught.has(m[1]) && !strayCaught) strayCaught = m[1];
+      const panels = sideHtml(vm).split('<article ').slice(1, 3); // the rival's, then your own
+      for (const [html, seat] of [[panels[0], 1], [panels[1], 0]]) {
+        const cells = [...html.matchAll(/<td class="cab__cell[^"]*">(.*?)<\/td>/g)].map((m) => m[1]);
+        SEASONS.forEach((s, y) => OBJECTS.forEach((o, x) => {
+          const of = (p) => st.piles[p].filter((c) => seasonOf(c) === s && objectOf(c) === o).length;
+          const cell = cells[y * 4 + x];
+          const n = (re) => (cell.match(re) || []).length;
+          crossed += n(/is-gone/g);
+          if (!badCross && (n(/is-gone/g) !== of(1 - seat) || n(/class="thumb[" ]/g) !== of(seat) || n(/<i>/g) !== 3 - of(0) - of(1))) badCross = `seat ${seat}, ${s} ${o} at decision ${decisions}`;
+        }));
+        const omens = html.split('<ul class="omens"')[1].split('</ul>')[0].split('<li').slice(1);
+        OMENS.forEach((o, i) => { if (!badCross && (omens[i].match(/is-gone/g) || []).length !== st.piles[1 - seat].filter((c) => omenOf(c) === o).length) badCross = `seat ${seat}, ${o} at decision ${decisions}`; });
+      }
       const keep = scorePile(st.piles[0]).total;
       if (!st.quit[0] && !handBoxHtml(vm).includes(`<span>Quit and keep ${keep}</span>`) && !quit) quit = `keep ${keep}`;
       setLook('symbols');
@@ -163,6 +176,7 @@ const vmOf = (ctl, extra = {}) => makeVm({ ctl, ui: { selected: null, preview: n
   setLook('pictures');
   check('ticks, pictures: the line under the hand is the same whether or not a card can be taken', idleText(true, true) === idleText(true, false) && !/tick|take/i.test(idleText(true, true)));
   check('secrets: the rival\'s hand and the deck are never in the table, hand or panels', !hidden, hidden);
+  check('panels: a place is crossed out for each card of that season and object, and each omen, the other player holds', crossed > 100 && !badCross, `${crossed} crosses; ${badCross}`);
   check('panels: only caught cards are filed in the players\' panels', !strayCaught, strayCaught);
   check('quit: the button says what you keep', !quit, quit);
   setLook('symbols');

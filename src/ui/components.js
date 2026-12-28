@@ -234,18 +234,24 @@ function thumb(card, look, fresh) {
   return `<button type="button" class="thumb${fresh ? ' is-new' : ''}" data-look="${card}" data-lookkey="pile:${card}" data-zoom="${card}" aria-label="Caught: ${esc(cardName(card))}, ${esc(gives(card))}">${faceHtml(card, { look: 'pictures', name: false })}${omen ? icon(`omen-${slug(omen)}`, { cls: 'thumb__omen' }) : ''}</button>`;
 }
 
+/** "You have 2", "Easy bot 2 has 1": how many of these the other player has caught. */
+const goneText = (k, who) => `${who} ${verbs(who, 'has', 'have')} ${k}`;
+
 /**
  * The cabinet: every caught card filed by its season (row) and object (column). There are three of each pairing,
- * so three places a cell: a full cell is a trio. Only caught cards are ever in it, so it is the same in both looks.
+ * so three places a cell: a full cell is a trio, and a place is crossed out for each one the other player has caught
+ * (`gone`: their cards; `who`: their name). Only caught cards are ever in it, so it is the same in both looks.
  */
-function cabinetHtml(cards, sc, fresh) {
+function cabinetHtml(cards, sc, fresh, gone, who) {
   const set = sc.lines.find((l) => l.kind === 'set');
   const setName = set ? set.name : '';
   const cell = (season, object) => {
     const mine = cards.filter((c) => seasonOf(c) === season && objectOf(c) === object);
+    const lost = gone.filter((c) => seasonOf(c) === season && objectOf(c) === object).length;
+    const cross = lost ? `<i class="is-gone" title="${esc(goneText(lost, who))}"></i>`.repeat(lost) + `<span class="sr-only">${esc(goneText(lost, who))}</span>` : '';
     const cls = mine.length === 3 ? ' is-trio' : mine.length === 2 ? ' is-two' : '';
     const count = setName === season || setName === object ? ' is-set' : '';
-    return `<td class="cab__cell${cls}${count}"><span class="cab__three">${mine.map((c) => thumb(c, 'pictures', fresh.includes(c))).join('')}${'<i></i>'.repeat(3 - mine.length)}</span></td>`;
+    return `<td class="cab__cell${cls}${count}"><span class="cab__three">${mine.map((c) => thumb(c, 'pictures', fresh.includes(c))).join('')}${'<i></i>'.repeat(3 - mine.length - lost)}${cross}</span></td>`;
   };
   const total = (name, test) => {
     const k = cards.filter(test).length;
@@ -258,10 +264,11 @@ function cabinetHtml(cards, sc, fresh) {
     </table>`;
 }
 
-function omensHtml(cards) {
+function omensHtml(cards, gone, who) {
   return `<ul class="omens" aria-label="Omens caught">${OMENS.map((o) => {
     const k = cards.filter((c) => omenOf(c) === o).length;
-    return `<li class="${k >= 2 ? 'is-scoring' : k ? 'is-one' : ''}">${icon(`omen-${slug(o)}`, { alt: `${o}: ${k} of 3` })}<span class="pips" aria-hidden="true">${[1, 2, 3].map((n) => `<i class="${k >= n ? 'is-out' : ''}"></i>`).join('')}</span></li>`;
+    const lost = gone.filter((c) => omenOf(c) === o).length;
+    return `<li class="${k >= 2 ? 'is-scoring' : k ? 'is-one' : ''}">${icon(`omen-${slug(o)}`, { alt: `${o}: ${k} of 3${lost ? `. ${goneText(lost, who)}` : ''}` })}<span class="pips" aria-hidden="true">${[1, 2, 3].map((n) => `<i class="${k >= n ? 'is-out' : n > 3 - lost ? 'is-gone' : ''}"></i>`).join('')}</span></li>`;
   }).join('')}</ul>`;
 }
 
@@ -289,8 +296,8 @@ function panelHtml(vm, seat) {
       <p class="player__bank"><b>${b.totals[seat]}</b><small>earlier</small></p>
     </header>
     ${lines ? `<ul class="lines" aria-label="${esc(owner(name))} points this hand">${lines}</ul>` : '<p class="lines lines--none">Nothing scoring yet.</p>'}
-    ${cabinetHtml(cards, sc, fresh)}
-    ${omensHtml(cards)}
+    ${cabinetHtml(cards, sc, fresh, b.piles[1 - seat], vm.names[1 - seat])}
+    ${omensHtml(cards, b.piles[1 - seat], vm.names[1 - seat])}
   </article>`;
 }
 
