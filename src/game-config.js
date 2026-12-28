@@ -9,7 +9,7 @@ export const GAME_TAGLINE = 'Read the stars. Leave before the last page.';
 /** Where the finished game is published (trailing slash). */
 export const PUBLISH_URL = 'https://www.wombatgamefactory.com/shadow-omens-game/';
 /** The rule book the landing page and the How to play dialog link to (a file under rules/). */
-export const RULEBOOK_URL = 'rules/shadow-omens-rule-book-v5.pdf';
+export const RULEBOOK_URL = 'rules/shadow-omens-rule-book-v6.pdf';
 /** Footer line under the setup form (the bug report's build.version too). */
 export const FOOTER_VERSION = '© 2026 Dean Morris. All rights reserved.';
 
