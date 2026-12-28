@@ -29,7 +29,7 @@ Three more cards are Shadow Scribes, shuffled into the bottom of the deck.
 - Cards you have taken score for sets of one season or object, for all three of one season and object, and for matching omens.
 - After four hands, the most points wins. A tie is shared.
 
-The printed rule book is in [`rules/`](rules/shadow-omens-rule-book-v4.pdf), and the page has a short how-to-play.
+The printed rule book is in [`rules/`](rules/shadow-omens-rule-book-v5.pdf), and the page has a short how-to-play.
 
 ## What is in the game
 

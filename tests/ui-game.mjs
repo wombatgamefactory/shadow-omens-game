@@ -234,7 +234,7 @@ const vmOf = (ctl, extra = {}) => makeVm({ ctl, ui: { selected: null, preview: n
   check('how to play: the rule book\'s order', order.every((at, i) => at > (i ? order[i - 1] : 0)), order.join(','));
   check('how to play: the star signs go by their names, and none of the old ones', SIGNS.every((n) => how.includes(`<span>${n}<small>`)) && !/Twins|Maiden|Lady with scales|Water-bearer|the Goat/.test(how));
   check('how to play: a caught player loses this hand\'s card points only', /loses this hand's card points, and only those:<\/b> points from earlier hands and Clear Sky cards are kept/.test(how));
-  check('how to play: both kinds of card, the scoring table and the rule book', /zc--pictures/.test(how) && /zc--symbols/.test(how) && /how__table/.test(how) && /rules\/shadow-omens-rule-book-v4\.pdf/.test(how));
+  check('how to play: both kinds of card, the scoring table and the rule book', /zc--pictures/.test(how) && /zc--symbols/.test(how) && /how__table/.test(how) && /rules\/shadow-omens-rule-book-v5\.pdf/.test(how));
   const omenCards = fullDeck().filter((c) => omenOf(c));
   check('how to play: no card with an omen is named or shown', omenCards.every((c) => !how.includes(cardName(c)) && !how.includes(cardFace(c))));
   check('how to play: the third-of-the-deck switch is followed', /bottom third/.test(howToPlayHtml({ SCRIBES: 'third' })) && /bottom half/.test(how));
