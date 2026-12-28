@@ -6,7 +6,7 @@
 // The page's game is mirrored in Node with the same seed (the Easy bot is deterministic), so the test knows what is
 // hidden from the player at every decision.
 // Needs Playwright (see tests/kit/browser-lib.mjs); prints SKIPPED without it, or exits 1 with --require.
-// Run: node tests/ui-game-browser.mjs [--require] [--part=secrets,plant,switch,closer,cover,fit,quit]
+// Run: node tests/ui-game-browser.mjs [--require] [--part=secrets,plant,switch,closer,tablet,cover,fit,quit]
 
 import fs from 'node:fs';
 import os from 'node:os';
@@ -334,6 +334,111 @@ if (part('closer')) {
   check('touch: tapping a table card opens it large, and no hover view is left behind', (await page.locator('.closer').count()) === 1 && (await page.locator('.lens:not([hidden])').count()) === 0);
   await page.locator('.closer__close').tap();
   await page.context().close();
+}
+
+// ---------- a tablet: taking a card by tapping it on the table, and holding to look closer ----------
+if (part('tablet')) {
+  const kinds = (st) => {
+    const takersOf = (t) => st.hands[0].filter((c) => signOf(c) === signOf(t));
+    return { one: st.table.find((t) => takersOf(t).length === 1), many: st.table.find((t) => takersOf(t).length > 1), none: st.table.find((t) => !takersOf(t).length), takersOf };
+  };
+  // seeds whose first turn is ours to choose in, with a table card that one hand card takes, and one that several take
+  const find = (want) => { for (let s = 1; s < 4000; s++) { const st = mirrorOf(s).state; if (st.toAct === 0 && kinds(st)[want] && kinds(st).none) return s; } return 0; };
+  const now = (page) => page.evaluate(() => ({ chosen: [...document.querySelectorAll('.hand .card.is-selected')].map((e) => e.dataset.card).join(), target: [...document.querySelectorAll('.tcard.is-target')].map((e) => e.dataset.table).join(), offer: [...document.querySelectorAll('.card.is-offer')].map((e) => e.dataset.card).join(), closer: document.querySelectorAll('.closer').length, plays: [...document.querySelectorAll('.closer [data-play]')].map((e) => e.textContent), line: document.querySelector('#preview').textContent }));
+  const caught = async (page, c) => { await page.waitForSelector(`.player--me .thumb[data-look="${c}"]`, { timeout: 8000 }).catch(() => {}); return (await page.locator(`.player--me .thumb[data-look="${c}"]`).count()) === 1; };
+  const press = async (page, selector, ms, slip = 0) => { // a finger held down, as the browser itself reports it
+    const r = await page.locator(selector).boundingBox();
+    const at = { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
+    if (slip) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: at.x + slip, y: at.y }] });
+    await page.waitForTimeout(ms);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(60);
+  };
+  for (const [w, h] of [[1194, 834], [820, 1180], [390, 844]]) {
+    const tag = `${w} x ${h} touch`;
+    const open = async (seed, look) => { const page = await newPage(w, h, { hasTouch: true, isMobile: true }); await start(page, { seed, look }); await page.waitForSelector('.hand .card.is-legal'); return page; };
+    {
+      const seed = find('one');
+      const st = mirrorOf(seed).state;
+      const k = kinds(st);
+      const [taker] = k.takersOf(k.one);
+      const page = await open(seed, 'symbols');
+      await page.locator(`.tcard[data-table="${k.one}"]`).tap();
+      const first = await now(page);
+      check(`${tag}: tapping a ticked table card chooses the hand card that takes it, and does not open the large view`, first.chosen === taker && first.target === k.one && first.closer === 0 && first.line.startsWith('Takes '), JSON.stringify(first));
+      await page.locator(`.tcard[data-table="${k.one}"]`).tap();
+      check(`${tag}: tapping it again takes it`, await caught(page, k.one));
+      await page.context().close();
+      const two = await open(seed, 'symbols');
+      await two.locator(`.tcard[data-table="${k.none}"]`).tap();
+      const other = await now(two);
+      check(`${tag}: a table card nothing in hand can take opens large, with nothing to play`, other.closer === 1 && other.plays.length === 0 && other.chosen === '', JSON.stringify(other));
+      await two.locator('.closer__close').tap();
+      await press(two, `.tcard[data-table="${k.one}"]`, 650);
+      const held = await now(two);
+      check(`${tag}: holding a ticked table card opens it large and chooses nothing`, held.closer === 1 && held.chosen === '' && held.plays.join() === `Take it with ${cardName(taker)}`, JSON.stringify(held));
+      await two.locator('.closer [data-play]').tap();
+      check(`${tag}: and it can be taken from there`, await caught(two, k.one) && (await two.locator('.closer').count()) === 0);
+      await two.context().close();
+      const three = await open(seed, 'symbols');
+      await press(three, `.hand .card[data-card="${taker}"]`, 650);
+      const hand = await now(three);
+      check(`${tag}: holding a hand card opens it large and does not choose it`, hand.closer === 1 && hand.chosen === '' && hand.plays.join() === 'Play this card', JSON.stringify(hand));
+      await three.locator('.closer__close').tap();
+      await press(three, `.hand .card[data-card="${taker}"]`, 650, 30);
+      check(`${tag}: a finger that slides is not a hold`, (await now(three)).closer === 0);
+      await three.locator(`.hand .card[data-card="${taker}"]`).tap();
+      await three.locator(`.hand .card[data-card="${taker}"]`).tap();
+      check(`${tag}: two taps on the hand card still play it`, await caught(three, k.one));
+      check(`${tag}: a quick second tap is not the browser's zoom`, await three.evaluate(() => [...document.querySelectorAll('.tcard, .hand .card')].every((e) => getComputedStyle(e).touchAction === 'manipulation')));
+      await three.context().close();
+    }
+    {
+      const seed = find('many');
+      const st = mirrorOf(seed).state;
+      const k = kinds(st);
+      const takers = k.takersOf(k.many);
+      const page = await open(seed, 'symbols');
+      await page.locator(`.tcard[data-table="${k.many}"]`).tap();
+      const at = await now(page);
+      const cut = await page.evaluate(() => { const e = document.querySelector('#preview'); return e.scrollHeight - e.clientHeight; });
+      check(`${tag}: where several hand cards could take it, they are lit and named, and none is chosen for you`, at.offer === takers.join() && at.chosen === '' && at.closer === 0 && takers.every((c) => at.line.includes(cardName(c))) && cut <= 1, `${JSON.stringify(at)} cut ${cut}`);
+      const pick = takers[takers.length - 1];
+      await page.locator(`.hand .card[data-card="${pick}"]`).tap();
+      const then = await now(page);
+      check(`${tag}: picking one puts the lights out`, then.chosen === pick && then.offer === '');
+      await page.locator(`.tcard[data-table="${k.many}"]`).tap();
+      check(`${tag}: and the table card then takes with the one picked`, await caught(page, pick) && await caught(page, k.many));
+      await page.context().close();
+    }
+    {
+      // with the pictures only a tap on the table says the same whether or not the two cards match
+      const seed = find('one');
+      const k = kinds(mirrorOf(seed).state);
+      const [taker] = k.takersOf(k.one);
+      const page = await open(seed, 'pictures');
+      const seen = [];
+      for (const t of [k.one, k.none]) {
+        await page.locator(`.tcard[data-table="${t}"]`).tap();
+        seen.push(await now(page));
+        await page.locator('.closer__close').tap();
+      }
+      check(`${tag} pictures: a tap on the table opens the card large and chooses nothing, matching or not`, seen.every((x) => x.closer === 1 && x.chosen === '' && x.offer === '' && x.plays.length === 0), JSON.stringify(seen));
+      await page.locator(`.hand .card[data-card="${taker}"]`).tap();
+      const offered = [];
+      for (const t of [k.none, k.one]) {
+        await page.locator(`.tcard[data-table="${t}"]`).tap();
+        offered.push((await now(page)).plays.join());
+        if (t === k.none) await page.locator('.closer__close').tap();
+      }
+      check(`${tag} pictures: with a card chosen, every table card offers to play it, matching or not`, offered.every((x) => x === `Play ${cardName(taker)}`), offered.join(' | '));
+      await page.locator('.closer [data-play]').tap();
+      check(`${tag} pictures: and it plays`, await caught(page, k.one));
+      await page.context().close();
+    }
+  }
 }
 
 // ---------- nothing lies on a card picture ----------

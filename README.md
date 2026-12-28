@@ -35,7 +35,7 @@ The printed rule book is in [`rules/`](rules/shadow-omens-rule-book-v6.pdf), and
 
 - Two seats. Each can be a human or an Easy, Medium or Hard bot. Set both to bots to watch a game.
 - Pass and play: with two people on one device, a cover hides each hand between turns.
-- Point at, focus or tap a card to see it large.
+- Point at or focus a card to see it large. On a touch screen, hold it; a tap chooses a card and a second tap plays it.
 - A Playtest switch on the setup screen: Shadow Scribes in the bottom half of the deck (standard) or the bottom third.
 - A local stats screen with CSV and JSON export. Results stay in your browser.
 - A built-in "report a problem" button (also Ctrl+Shift+B) that saves a JSON snapshot of what you can see, for bug reports. It never holds the other player's hand. Nothing is sent automatically; it prepares an email to info@wombatgamefactory.com.

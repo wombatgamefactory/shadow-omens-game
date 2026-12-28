@@ -40,12 +40,18 @@ export function previewText(hint) {
   return `Takes ${cardName(hint.taken)}. You gain ${gives(hint.card)} and ${gives(hint.taken)}: ${gain}.${sky}`;
 }
 
+/** The line under the hand when a table card is tapped that more than one hand card could take. */
+export function offerText(cards) {
+  const names = cards.map(cardName);
+  return `${names.slice(0, -1).join(', ')} or ${names[names.length - 1]} would take it. Tap the one you want to play.`;
+}
+
 /** The line under the hand when no card is pointed at. `ticks`: is any table card ticked as one the hand can take? */
 export function idleText(myTurn, ticks = false) {
   if (!myTurn) return '';
   if (currentLook() === 'symbols') {
     const table = ticks ? 'A tick marks a match.' : 'You can\'t take anything this turn.';
-    return `${table} ${isTouch() ? 'Tap a card in your hand to see what it does, and again to play it.' : 'Point at a card in your hand to see what it does.'}`;
+    return `${table} ${isTouch() ? 'Tap a card to see what it does, and again to play it.' : 'Point at a card in your hand to see what it does.'}`;
   }
   return isTouch() ? 'Tap a card, then tap it again to play it.' : 'Read the pictures, then play a card.';
 }

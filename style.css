@@ -216,6 +216,9 @@ body[data-busy='1'] .area-centre { cursor: pointer; }
 .place.is-stage { z-index: 8; }
 .tcard { position: relative; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: zoom-in; border-radius: 8px; }
 .tcard:hover .zc { border-color: var(--gold-light); box-shadow: 0 0 0 2px var(--gold-light), 0 4px 10px rgba(0, 0, 0, 0.5); }
+/* a quick second tap is a second tap (not the browser's zoom), and holding a card is the game's (not the picture menu) */
+.tcard, .card, .thumb, .loupe { touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.tcard img, .card img, .thumb img { -webkit-touch-callout: none; pointer-events: none; }
 .tcard.is-new { animation: arrive 0.5s ease-out; }
 /* a match you can make this turn, on the table and in the hand: the tick sits on the corner of the strip, clear of the picture and the star sign */
 .can-take .zc { border-color: var(--gold-light); box-shadow: 0 0 0 2px var(--gold-light), 0 0 12px 1px rgba(232, 202, 120, 0.5); }
@@ -263,6 +266,7 @@ body[data-busy='1'] .area-centre { cursor: pointer; }
 .card.is-legal:hover .zc, .card.is-legal:focus-visible .zc { transform: translateY(-5px); border-color: var(--gold-light); box-shadow: 0 0 0 2px var(--gold-light), 0 10px 14px rgba(0, 0, 0, 0.5); }
 .card .match-tick { transition: transform 0.12s ease; }
 .card.is-legal:hover .match-tick, .card.is-legal:focus-visible .match-tick, .card.is-selected .match-tick { transform: translateY(-5px); }
+.card.is-offer .zc { border-color: var(--gold-light); box-shadow: 0 0 0 4px var(--gold-light), 0 0 22px 4px rgba(232, 202, 120, 0.75); }
 .card.is-selected .zc { transform: translateY(-5px); border-color: var(--gold-light); box-shadow: 0 0 0 4px var(--gold-light), 0 10px 14px rgba(0, 0, 0, 0.5); }
 .card.is-wait { cursor: default; }
 .card.is-wait .zc { filter: brightness(0.82) saturate(0.85); }
@@ -416,6 +420,7 @@ body[data-busy='1'] .area-centre { cursor: pointer; }
 .closer { position: fixed; inset: 0; z-index: 45; display: flex; align-items: center; justify-content: center; padding: 8px; background: rgba(6, 12, 11, 0.86); overflow: auto; --bigw: min(calc(100vw - 42px), 520px, calc((100vh - 140px) * 0.558)); }
 .closer[data-cards='symbols'] { --bigw: min(calc(100vw - 42px), 520px, calc((100vh - 200px) * 0.558)); }
 .closer__box { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: auto; }
+.closer__acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .closer__close { min-width: 140px; }
 
 /* ---------------------------------------------------------------- end of a hand, end of a game */

@@ -3,12 +3,17 @@
 //
 // Elements say what they are with data attributes:
 //   data-look="<card>" data-lookkey="<where:card>"   show the large view while pointed at or focused
-//   data-zoom="<card>"                              a click opens the full-window view
+//   data-zoom="<card>"                              a click opens the full-window view (but see `tapTable`)
+// On a touch screen a tap on a table card the hand can take is a move, not a look; holding any card looks closer.
+// What a card can do comes from screen.js, through installCloser().
 
 import { bigHtml } from './cards.js';
 import { currentLook } from './look.js';
 import { cardName } from '../engine/index.js';
+import { esc } from './assets.js';
 
+const HOLD_MS = 450; // a finger held this long on a card opens the large view
+const HOLD_SLIP = 10; // px a held finger may move
 const REST_MS = 250; // the large view waits for the pointer (or the keyboard) to rest on a card
 
 let installed = false;
@@ -18,6 +23,9 @@ let lensKey = null;
 let timer = 0;
 let modal = null; // the full-window view
 let opener = null; // data-lookkey of what opened it
+let table = { offersFor: () => [], playCard: () => {}, tapTable: () => false }; // screen.js's half
+let hold = null; // a finger resting on a card: { timer, x, y }
+let held = false; // the press now ending opened the view: its click means nothing more
 
 const closest = (t, sel) => (t && t.closest ? t.closest(sel) : null);
 
@@ -25,6 +33,14 @@ const closest = (t, sel) => (t && t.closest ? t.closest(sel) : null);
 export function isTouch() {
   if (finger) return true;
   return typeof matchMedia === 'function' && matchMedia('(hover: none), (pointer: coarse)').matches;
+}
+
+/** The page's own test for "the first tap chooses, the second plays" (kit app.js). */
+const tapsTwice = () => finger || (typeof matchMedia === 'function' && matchMedia('(hover: none)').matches);
+
+function endHold() {
+  if (hold) clearTimeout(hold.timer);
+  hold = null;
 }
 
 function lensSource() {
@@ -117,15 +133,16 @@ function openCloser(card, from) {
   modal.setAttribute('role', 'dialog');
   modal.setAttribute('aria-modal', 'true');
   modal.setAttribute('aria-label', cardName(card));
-  modal.innerHTML = `<div class="closer__box">${bigHtml(card, currentLook())}<button type="button" class="btn closer__close">Close</button></div>`;
+  modal.innerHTML = `<div class="closer__box">${bigHtml(card, currentLook())}<div class="closer__acts">${table.offersFor(card).map((o) => `<button type="button" class="btn btn--primary closer__play" data-play="${o.card}">${esc(o.label)}</button>`).join('')}<button type="button" class="btn closer__close">Close</button></div></div>`;
   document.body.appendChild(modal);
   const app = document.getElementById('app');
   if (app) app.inert = true;
   modal.querySelector('.closer__close').focus({ preventScroll: true });
 }
 
-/** Installs the listeners once. */
-export function installCloser() {
+/** Installs the listeners once. `half`: what screen.js knows about the table (offersFor, playCard, tapTable). */
+export function installCloser(half) {
+  if (half) table = half;
   if (installed || typeof document === 'undefined' || !document.addEventListener) return;
   installed = true;
 
@@ -134,9 +151,19 @@ export function installCloser() {
   // browser then reports for a mouse that has not moved (as cards shift under it) are stopped before they reach it.
   document.addEventListener('pointerdown', (e) => {
     finger = e.pointerType === 'touch';
+    held = false;
+    endHold();
+    const on = finger && !modal && closest(e.target, '#app [data-look]');
+    if (on) hold = { x: e.clientX, y: e.clientY, timer: setTimeout(() => { hold = null; held = true; openCloser(on.dataset.look, on); }, HOLD_MS) };
     const card = finger && document.querySelector('#app .hand .card');
     if (card) card.dispatchEvent(new PointerEvent('pointerout', { bubbles: true, pointerType: 'mouse' }));
   }, true);
+  document.addEventListener('pointermove', (e) => { if (hold && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > HOLD_SLIP) endHold(); }, true);
+  document.addEventListener('pointerup', () => { endHold(); if (held) setTimeout(() => { held = false; }, 400); }, true); // not every browser sends a click after a hold
+  document.addEventListener('pointercancel', endHold, true);
+  document.addEventListener('click', (e) => { if (held) { held = false; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  // the browser's own press-and-hold menu for a picture
+  document.addEventListener('contextmenu', (e) => { if (finger && closest(e.target, '[data-look], .closer')) e.preventDefault(); });
   document.addEventListener('pointerover', (e) => { if (finger && e.pointerType === 'mouse') e.stopPropagation(); }, true);
   // it opens when the pointer moves onto a card and rests there, not when the page redraws under a still pointer:
   // after a card is played the view stays out of the way of what the rival does next
@@ -160,17 +187,24 @@ export function installCloser() {
   });
   document.addEventListener('click', (e) => {
     if (modal) {
-      if (e.target === modal || closest(e.target, '.closer__close')) closeCloser();
+      const play = closest(e.target, '[data-play]');
+      if (play) { closeCloser(); table.playCard(play.dataset.play); } else if (e.target === modal || closest(e.target, '.closer__close')) closeCloser();
       return;
     }
     hideLens(); // a card was played, or something else was chosen
     const zoom = closest(e.target, '[data-zoom]');
-    if (zoom) openCloser(zoom.dataset.zoom, zoom);
+    if (!zoom) return;
+    if (zoom.dataset.table && tapsTwice() && table.tapTable(zoom.dataset.table)) return;
+    openCloser(zoom.dataset.zoom, zoom);
   });
   document.addEventListener('keydown', (e) => {
     if (modal) {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeCloser(); }
-      else if (e.key === 'Tab') { e.preventDefault(); modal.querySelector('.closer__close').focus(); }
+      else if (e.key === 'Tab') {
+        e.preventDefault();
+        const all = [...modal.querySelectorAll('button')];
+        all[(all.indexOf(document.activeElement) + (e.shiftKey ? all.length - 1 : 1)) % all.length].focus();
+      }
       return;
     }
     if (e.key === 'Escape') hideLens();

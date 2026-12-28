@@ -109,6 +109,7 @@ export function howToPlayHtml(rules) {
       <li><h4>Play a card</h4><p>If its star sign is on the table, take both cards. If not, your card stays on the table.</p></li>
       <li><h4>Draw a card</h4><p>If it is a Shadow Scribe, he goes beside the deck and you draw again.</p></li>
     </ol>
+    <p>On a touch screen, tap a card to choose it and tap again to play it. Hold any card to see it large.</p>
     <p><b>Or quit</b>, at the start of your turn instead of playing. You keep the points you have, but take no more turns in this hand. Your rival may carry on alone. When both have quit, the hand ends.</p>
 
     <h3>The third Scribe</h3>
