@@ -23,7 +23,7 @@ const S = (ids) => ids.map(String); // card ids are strings
     const g = all.filter((c) => c.sign === n);
     return new Set(g.map((c) => c.season)).size === 4 && new Set(g.map((c) => c.object)).size === 4 && g.filter((c) => c.omen).length === 1;
   }));
-  check('R1.7 card names', signName(25) === 'Lady with scales' && cardInfo(12).title === 'The Sign in the Sky' && cardInfo(12).omen === 'Southern Cross');
+  check('R1.7 card names', signName(25) === 'Libra' && signName(9) === 'Gemini' && signName(48) === 'Pisces' && cardInfo(12).title === 'The Sign in the Sky' && cardInfo(12).omen === 'Southern Cross');
 }
 
 // ---------- R2 set up, RV1 ----------
@@ -55,7 +55,7 @@ check('R10.1 the engine never reads extras', (() => {
 })());
 
 // ---------- R10.2 fixed deals ----------
-const TABLE = [1, 5, 9, 13, 17, 21, 25, 29]; // Ram, Bull, Twins, Crab, Lion, Maiden, Lady with scales, Scorpion
+const TABLE = [1, 5, 9, 13, 17, 21, 25, 29]; // Aries, Taurus, Gemini, Cancer, Leo, Virgo, Libra, Scorpio
 const H0 = [2, 6, 33, 37, 41];
 const H1 = [10, 14, 34, 38, 42];
 {
@@ -77,19 +77,19 @@ const H1 = [10, 14, 34, 38, 42];
   check('R3.1 a refused action changes nothing', throws(() => applyAction(s, { type: 'play', card: '99' })) && J(s) === before);
 }
 {
-  // T-j, rule book example 1: a played Lion takes the Lion on the table.
+  // T-j, rule book example 1: a played Leo takes the Leo on the table.
   const s = position({ hands: [[2, 6, 18, 37, 41], H1], table: TABLE, draw: [47] });
   const ev = play(s, 18);
-  check('R3.3/T-j a played Lion takes the Lion on the table', same(ev.map((e) => e.type), ['play', 'take', 'draw']) && ev[1].card === '18' && ev[1].taken === '17' && same(s.piles[0], S([18, 17])) && !s.table.includes('17') && s.table.length === 7);
+  check('R3.3/T-j a played Leo takes the Leo on the table', same(ev.map((e) => e.type), ['play', 'take', 'draw']) && ev[1].card === '18' && ev[1].taken === '17' && same(s.piles[0], S([18, 17])) && !s.table.includes('17') && s.table.length === 7);
   check('R3.5/R3.6/R3.7 draw one, then the other player', s.hands[0].length === 5 && s.hands[0].includes('47') && s.toAct === 1);
-  const ev2 = play(s, 42); // Water-bearer: not on the table
+  const ev2 = play(s, 42); // Aquarius: not on the table
   check('R3.3 no match: the card stays on the table', same(ev2.map((e) => e.type), ['play', 'lay', 'draw']) && s.table.includes('42') && s.piles[1].length === 0 && s.toAct === 0);
 }
 
 // ---------- R4 Clear Sky ----------
 {
   const s = position({ hands: [H0, H1], table: TABLE, draw: [47] });
-  s.table = ['1']; // one Ram on the table
+  s.table = ['1']; // one Aries on the table
   const ev = play(s, 2);
   check('R4.1/T-e a take that empties the table gives a Clear Sky', ev.some((e) => e.type === 'clearSky' && e.seat === 0) && s.clearSky[0] === 1 && s.handClearSky[0] === 1 && s.table.length === 0);
   const ev2 = play(s, 10);

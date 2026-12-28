@@ -1081,7 +1081,7 @@
    "height": 96,
    "bytes": 6494,
    "status": "real",
-   "what": "Star sign: Ram",
+   "what": "Star sign: Aries",
    "source": "images/icon-ram.png"
   },
   {
@@ -1091,7 +1091,7 @@
    "height": 96,
    "bytes": 5924,
    "status": "real",
-   "what": "Star sign: Bull",
+   "what": "Star sign: Taurus",
    "source": "images/icon-bull.png"
   },
   {
@@ -1101,7 +1101,7 @@
    "height": 96,
    "bytes": 7350,
    "status": "real",
-   "what": "Star sign: Twins",
+   "what": "Star sign: Gemini",
    "source": "images/icon-twins.png"
   },
   {
@@ -1111,7 +1111,7 @@
    "height": 96,
    "bytes": 7862,
    "status": "real",
-   "what": "Star sign: Crab",
+   "what": "Star sign: Cancer",
    "source": "images/icon-crab.png"
   },
   {
@@ -1121,7 +1121,7 @@
    "height": 96,
    "bytes": 7122,
    "status": "real",
-   "what": "Star sign: Lion",
+   "what": "Star sign: Leo",
    "source": "images/icon-lion.png"
   },
   {
@@ -1131,7 +1131,7 @@
    "height": 96,
    "bytes": 6684,
    "status": "real",
-   "what": "Star sign: Maiden",
+   "what": "Star sign: Virgo",
    "source": "images/icon-maiden.png"
   },
   {
@@ -1141,7 +1141,7 @@
    "height": 96,
    "bytes": 6808,
    "status": "real",
-   "what": "Star sign: Lady with scales",
+   "what": "Star sign: Libra",
    "source": "images/icon-scales.png"
   },
   {
@@ -1151,7 +1151,7 @@
    "height": 96,
    "bytes": 6900,
    "status": "real",
-   "what": "Star sign: Scorpion",
+   "what": "Star sign: Scorpio",
    "source": "images/icon-scorpion.png"
   },
   {
@@ -1161,7 +1161,7 @@
    "height": 96,
    "bytes": 6790,
    "status": "real",
-   "what": "Star sign: Archer",
+   "what": "Star sign: Sagittarius",
    "source": "images/icon-archer.png"
   },
   {
@@ -1171,7 +1171,7 @@
    "height": 96,
    "bytes": 8242,
    "status": "real",
-   "what": "Star sign: Goat",
+   "what": "Star sign: Capricorn",
    "source": "images/icon-goat.png"
   },
   {
@@ -1181,7 +1181,7 @@
    "height": 96,
    "bytes": 6792,
    "status": "real",
-   "what": "Star sign: Water-bearer",
+   "what": "Star sign: Aquarius",
    "source": "images/icon-water-bearer.png"
   },
   {
@@ -1191,7 +1191,7 @@
    "height": 96,
    "bytes": 7806,
    "status": "real",
-   "what": "Star sign: Fish",
+   "what": "Star sign: Pisces",
    "source": "images/icon-fish.png"
   },
   {

@@ -76,7 +76,7 @@ export const art = {
   builtIn: () => builtInTable(),
 };
 
-// The record's `cards` is the look showing when the game ended (either player may switch it in mid-game).
+// The record's `cards` is the look the game was played with.
 export const stats = {
   ...baseStats,
   recordFields: (state, result) => ({ ...baseStats.recordFields(state, result), cards: currentLook() }),
@@ -136,8 +136,8 @@ export const ui = {
   tiebreakText: (result, names) => tiebreakText(result, names),
   dealEndLog: (event, names) => handEndText(event, names),
   onPreview: (hint, root) => onPreview(hint, root), // the hint's mark on the table (with symbols on only)
-  onFrame: (root, vm) => onFrame(root, vm), // the large view and the in-game switch between pictures and symbols
-  // Play again and Change setup keep the look that was last chosen, even if it was switched in mid-game.
+  onFrame: (root, vm) => onFrame(root, vm), // the large view of a card
+  // Play again and Change setup keep the look that was last chosen.
   nextGame: () => ({ extras: { cards: currentLook() } }),
 };
 

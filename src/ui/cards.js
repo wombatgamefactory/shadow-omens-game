@@ -19,7 +19,7 @@ export function gives(card) {
   return `${article} ${season} ${objectOf(card).toLowerCase()}${omen ? ` with a ${PLAIN_OMEN[omen]}` : ''}`;
 }
 
-/** "Lion, autumn, key, hare". */
+/** "Leo, autumn, key, hare". */
 export function symbolsText(card) {
   const omen = omenOf(card);
   return [signName(card), seasonOf(card).toLowerCase(), objectOf(card).toLowerCase(), ...(omen ? [PLAIN_OMEN[omen]] : [])].join(', ');

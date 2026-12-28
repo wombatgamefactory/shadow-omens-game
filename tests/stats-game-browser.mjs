@@ -64,13 +64,12 @@ if (part('bots')) {
   await page.close();
 }
 
-// ---------- a person starts in pictures, switches in mid-game, reports a bug, and finishes ----------
+// ---------- a person plays with pictures only, reports a bug, and finishes ----------
 if (part('human')) {
   const page = await newPage(1440);
   await startWith(page, 'pictures', ['human', 'easy'], 41);
   const s = newStats();
   for (let guard = 0; guard < 900 && s.plays < 4; guard++) await humanStep(page, s);
-  await page.click('[data-look-switch="symbols"]');
   await page.keyboard.press('Control+Shift+B');
   await page.waitForSelector('#bug-form');
   const rep = JSON.parse(await download(page, '#bug-form button[type=submit]'));
@@ -79,15 +78,15 @@ if (part('human')) {
   await page.keyboard.press('Escape');
   for (let guard = 0; guard < 3000; guard++) if ((await humanStep(page, s)) === 'end') break;
   const [g] = await storedGames(page, STORED_NAMES.storeKey);
-  check('store: the record holds the look switched to', !!g && g.cards === 'symbols' && g.seats[0].type === 'human');
+  check('store: the record holds the look played with', !!g && g.cards === 'pictures' && g.seats[0].type === 'human');
   const ev = await events(page);
   const start = ev.find((c) => c[1] === 'game_start')[2];
   const end = ev.find((c) => c[1] === 'game_end')[2];
-  check('analytics: game_start says pictures, game_end says symbols and counts the person\'s quits and catches', !!g && start.card_look === 'pictures' && end.card_look === 'symbols' && end.hands_quit === g.quit_hands[0] && end.hands_caught === g.caught_hands[0], JSON.stringify(end));
+  check('analytics: game_start and game_end say pictures, and game_end counts the person\'s quits and catches', !!g && start.card_look === 'pictures' && end.card_look === 'pictures' && end.hands_quit === g.quit_hands[0] && end.hands_caught === g.caught_hands[0], JSON.stringify(end));
   await page.setViewportSize({ width: 390, height: 2400 });
   await page.click('.end [data-action=open-stats]');
   await page.waitForSelector('.dialog .st');
-  check('stats: a person\'s game shows under "With symbols"', /With symbols/.test(await page.textContent('.dialog .st')));
+  check('stats: a person\'s game shows under "Pictures only"', /Pictures only/.test(await page.textContent('.dialog .st')));
   const wide = await page.evaluate(() => ({ page: document.documentElement.scrollWidth - document.documentElement.clientWidth, dialog: document.querySelector('.dialog').scrollWidth - document.querySelector('.dialog').clientWidth }));
   check('390px: the section does not widen the page or the dialog', wide.page <= 0 && wide.dialog <= 0, JSON.stringify(wide));
   if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, 'stats-section-390.png') });

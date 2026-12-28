@@ -6,7 +6,7 @@
 //
 // The model holds a hand only for human seats, never the draw pile, and never a card a rival has drawn.
 
-import { signOf } from '../engine/index.js';
+import { signOf, DRAW_PILE_SIZE } from '../engine/index.js';
 
 export const PLACES = 12;
 /** The order the places fill in: the middle four of each row of six first, then the ends. */
@@ -38,6 +38,8 @@ export function boardFromState(state, humanSeats = []) {
     slots: [...slots],
     drawCount: state.draw.length,
     scribes: state.scribes,
+    scribeAt: [...state.scribeAt], // which draw of the hand each Scribe was
+    safeDraws: state.params.topCards, // no Scribe can be among the first this many
     quit: [...state.quit],
     piles: state.piles.map((p) => [...p]),
     handCounts: state.hands.map((h) => h.length),
@@ -53,7 +55,7 @@ const copy = (b) => ({
   ...b,
   slots: [...b.slots], quit: [...b.quit], piles: b.piles.map((p) => [...p]), handCounts: [...b.handCounts],
   hands: b.hands.map((h) => (h ? [...h] : null)), clearSky: [...b.clearSky], handClearSky: [...b.handClearSky],
-  totals: [...b.totals], stage: null,
+  totals: [...b.totals], scribeAt: [...b.scribeAt], stage: null,
 });
 
 /** The board after one event, with `stage` saying what to show. handStart, handEnd and gameEnd are the caller's. */
@@ -90,6 +92,7 @@ export function reduceBoard(board, ev) {
     case 'scribe':
       b.scribes = ev.count;
       b.drawCount -= 1;
+      b.scribeAt.push(DRAW_PILE_SIZE - b.drawCount);
       b.stage = { kind: 'scribe', seat, count: ev.count };
       break;
     case 'draw':

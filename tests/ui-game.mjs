@@ -18,13 +18,13 @@ import { currentLook, setLook } from '../src/ui/look.js';
 import { builtInIds, SIGN_SLUGS, slug } from '../src/ui/assets.js';
 import {
   startGame, applyAction, getValidActions, describeEvent, makeRng, rngPick, fullDeck, cardFace, cardName, scorePile, cloneState,
-  signOf, seasonOf, objectOf, omenOf, SEASONS, OBJECTS, OMENS, SCRIBE,
+  signOf, seasonOf, objectOf, omenOf, SIGNS, SEASONS, OBJECTS, OMENS, SCRIBE, DRAW_PILE_SIZE,
 } from '../src/engine/index.js';
 
 const { check, done } = suite('ui-game');
 const BAD = /undefined|NaN|\[object/;
 /** Any season, object or omen named in markup: a word, an icon id or a strip class. No card title holds one. */
-const NAMES_A_SYMBOL = /\b(spring|summer|autumn|winter|lantern|skull|key|hourglass|comet|southern cross|hare|raven)s?\b|icon-(sign|season|object|omen)-|icons\/(sign|season|object|omen)-|zc__strip|zc--symbols|can-take|tcard__tick|you can take it/i;
+const NAMES_A_SYMBOL = /\b(spring|summer|autumn|winter|lantern|skull|key|hourglass|comet|southern cross|hare|raven)s?\b|icon-(sign|season|object|omen)-|icons\/(sign|season|object|omen)-|zc__strip|zc--symbols|can-take|match-tick|you can take it|it has a match/i;
 
 // ---------- art ----------
 {
@@ -64,7 +64,7 @@ const NAMES_A_SYMBOL = /\b(spring|summer|autumn|winter|lantern|skull|key|hourgla
 }
 
 // ---------- hints ----------
-// Jean (seat 0) holds cards 1, 6, 10, 14, 18; card 2 (Ram) is on the table, so card 1 takes it.
+// Jean (seat 0) holds cards 1, 6, 10, 14, 18; card 2 (Aries) is on the table, so card 1 takes it.
 const staged = () => position({ hands: [['1', '6', '10', '14', '18'], ['3', '7', '11', '15', '19']], table: ['2', '5', '9', '13', '17', '21', '25', '29'], draw: ['33', '34', '37'] });
 {
   const g = staged();
@@ -74,6 +74,8 @@ const staged = () => position({ hands: [['1', '6', '10', '14', '18'], ['3', '7',
   setLook('symbols');
   const s = previewText(hint);
   check('hint, symbols: says which card it takes and what it adds', /^Takes The False Alarm\. You gain a spring hourglass and a summer lantern: no new points yet\.$/.test(s), s);
+  const lone = previewText({ card: '10', taken: null, adds: 0, clearSky: false });
+  check('hint, symbols: a character goes by its star sign', lone.startsWith('No Gemini on the table:') && symbolsText('10').startsWith('Gemini, '), lone);
   setLook('pictures');
   const p = previewText(hint);
   check('hint, pictures: only the card\'s own name, never the card it takes or a symbol', p.startsWith('The Sleeping Sentry.') && !p.includes(cardName('2')) && !NAMES_A_SYMBOL.test(p) && !/takes/i.test(p), p);
@@ -116,7 +118,7 @@ const staged = () => position({ hands: [['1', '6', '10', '14', '18'], ['3', '7',
   play(g, 1); // takes card 2, which lay in the first place: the gap stays
   const c = boardFromState(g, [0]);
   check('places: a taken card leaves a gap', c.slots[1] === null && c.slots[2] === '5');
-  play(g, 3); // no Ram left: laid in the first free place
+  play(g, 3); // no Aries left: laid in the first free place
   check('places: a new card goes to the first free place', boardFromState(g, [0]).slots[FILL_ORDER[0]] === '3');
 }
 
@@ -146,15 +148,18 @@ const vmOf = (ctl, extra = {}) => makeVm({ ctl, ui: { selected: null, preview: n
       const ticked = (v) => [...tableHtml(v).matchAll(/class="tcard[^"]*can-take" data-table="(\d+)"[^>]*You can take it\./g)].map((m) => m[1]).sort().join();
       const could = st.table.filter((t) => st.hands[0].some((c) => signOf(c) === signOf(t))).sort().join();
       if (ticked(vm) !== could && !wrong) wrong = `decision ${decisions}: ticked ${ticked(vm)}, could take ${could}`;
-      if (tableHtml({ ...vm, myTurn: false }).includes('can-take') && !wrong) wrong = `decision ${decisions}: ticked out of turn`;
+      const mine = [...handBoxHtml(vm).matchAll(/class="card can-take[^"]*" data-action="play" data-card="(\d+)"[^>]*It has a match"/g)].map((m) => m[1]).join();
+      const takers = st.hands[0].filter((c) => st.table.some((t) => signOf(t) === signOf(c))).join();
+      if (mine !== takers && !wrong) wrong = `decision ${decisions}: hand ticked ${mine}, takers ${takers}`;
+      if ((tableHtml({ ...vm, myTurn: false }) + handBoxHtml({ ...vm, myTurn: false })).includes('can-take') && !wrong) wrong = `decision ${decisions}: ticked out of turn`;
       if (could) ticks++; else bare++;
       ctl.play(getValidActions(st)[decisions % 3]);
     }
   }
   check('pictures: across 8 games the table, hand and log name no season, object or omen', decisions > 100 && !named, `${decisions} decisions; ${named}`);
-  check('ticks, symbols: on your turn exactly the table cards your hand can take are ticked, and none out of turn', ticks > 50 && bare > 0 && !wrong, `${ticks} turns with a take, ${bare} without; ${wrong}`);
+  check('ticks, symbols: on your turn exactly the table cards your hand can take and the hand cards that take them are ticked, and none out of turn', ticks > 50 && bare > 0 && !wrong, `${ticks} turns with a take, ${bare} without; ${wrong}`);
   setLook('symbols');
-  check('ticks, symbols: the line under the hand explains the ticks, or says nothing can be taken', /any card with a tick/.test(idleText(true, true)) && /can't take anything/.test(idleText(true, false)) && idleText(false, true) === '');
+  check('ticks, symbols: the line under the hand explains the ticks, or says nothing can be taken', /A tick marks a match/.test(idleText(true, true)) && /can't take anything/.test(idleText(true, false)) && idleText(false, true) === '');
   setLook('pictures');
   check('ticks, pictures: the line under the hand is the same whether or not a card can be taken', idleText(true, true) === idleText(true, false) && !/tick|take/i.test(idleText(true, true)));
   check('secrets: the rival\'s hand and the deck are never in the table, hand or panels', !hidden, hidden);
@@ -187,11 +192,47 @@ const vmOf = (ctl, extra = {}) => makeVm({ ctl, ui: { selected: null, preview: n
   check('reckoning: not the last hand, so it deals the next', panel.last === false && panel.title === 'Hand 1 of 4 is over' && !BAD.test(panel.html));
 }
 
+// ---------- the deck bar and the scoring in short ----------
+{
+  let turns = 0; let wrong = ''; let masks = 0; let guide = '';
+  for (let g = 0; g < 12; g++) {
+    const ctl = createController({ seats: [{ type: 'human', name: 'Charles' }, { type: 'easy', name: 'Loretta' }], seed: 300 + g, rules: { SCRIBES: g % 2 ? 'third' : 'half' }, autoPlayForced: false });
+    const at = [[], [], [], []]; // where the Scribes really lay in each hand's deck, read from the deck itself before it is drawn
+    while (!ctl.isFinished()) {
+      const st = ctl.state;
+      if (!at[st.handNo].length && st.scribes === 0) at[st.handNo] = st.draw.map((c, i) => (c === SCRIBE ? DRAW_PILE_SIZE - st.draw.length + i + 1 : 0)).filter(Boolean);
+      if (ctl.isBotTurn()) { ctl.stepBot(); continue; }
+      turns++;
+      const html = tableHtml(vmOf(ctl));
+      const cells = [...html.split('<span class="deckbar__cells">')[1].split('</span>')[0].matchAll(/<i(?: class="([^"]*)")?>/g)].map((m) => m[1] || '');
+      const drawn = DRAW_PILE_SIZE - st.draw.length;
+      const safe = g % 2 ? 20 : 15;
+      const want = at[st.handNo].slice(0, st.scribes);
+      const got = cells.map((c, i) => (c.includes('is-scribe') ? i + 1 : 0)).filter(Boolean);
+      masks += got.length;
+      if (!wrong && (cells.length !== 33 || !cells.every((c, i) => c.includes('is-drawn') === i < drawn && c.includes('is-risky') === i >= safe))) wrong = `cells at turn ${turns}`;
+      if (!wrong && got.join() !== want.join()) wrong = `Scribes at ${got}, not ${want}, turn ${turns}`;
+      if (!wrong && (!html.includes(`<b>${st.draw.length}</b> in the deck`) || !html.includes(`aria-label="${st.draw.length} of 33 cards left in the deck. ${st.scribes} of 3 Scribes drawn.`))) wrong = `count at turn ${turns}`;
+      if (!guide) guide = sideHtml(vmOf(ctl)).split('class="guide"')[1] || 'none';
+      ctl.play(getValidActions(st)[0]);
+    }
+  }
+  check('deck bar: one cell a card, dark once drawn, red where Scribes may be, and a mask exactly where each was drawn, never one still to come', turns > 200 && masks > 30 && !wrong, `${turns} turns, ${masks} masks; ${wrong}`);
+  // what the engine gives for each match the guide lists
+  const pts = (cards, kind) => scorePile(cards).lines.find((l) => l.kind === kind).points;
+  const winter = fullDeck().filter((c) => seasonOf(c) === 'Winter');
+  const trio = winter.filter((c) => objectOf(c) === 'Key');
+  const hares = fullDeck().filter((c) => omenOf(c) === 'Hare');
+  const row = (what, k) => guide.includes(`<dt>${what}</dt><dd>${k}</dd>`);
+  check('scoring in short: under the players at all times, sets of 5 first, with the points the engine gives', row('5 of one season or one object*', pts(winter.slice(0, 5), 'set')) && row('Each extra', `+${pts(winter.slice(0, 6), 'set') - pts(winter.slice(0, 5), 'set')}`) && row('3 of one season <em>and</em> object', pts(trio, 'trio')) && row('2 of one omen', pts(hares.slice(0, 2), 'omen')) && row('All 3', pts(hares, 'omen')) && row('Clear Sky', '2') && /largest set only/.test(guide), guide.slice(0, 300));
+}
+
 // ---------- How to play and the setup field ----------
 {
   const how = howToPlayHtml({ SCRIBES: 'half' });
   const order = ['Reading a card', 'Set up a hand', 'Your turn', 'The third Scribe', 'Clear Sky', 'Scoring', 'End of the game'].map((h) => how.indexOf(`<h3>${h}</h3>`));
   check('how to play: the rule book\'s order', order.every((at, i) => at > (i ? order[i - 1] : 0)), order.join(','));
+  check('how to play: the star signs go by their names, and none of the old ones', SIGNS.every((n) => how.includes(`<span>${n}<small>`)) && !/Twins|Maiden|Lady with scales|Water-bearer|the Goat/.test(how));
   check('how to play: a caught player loses this hand\'s card points only', /loses this hand's card points, and only those:<\/b> points from earlier hands and Clear Sky cards are kept/.test(how));
   check('how to play: both kinds of card, the scoring table and the rule book', /zc--pictures/.test(how) && /zc--symbols/.test(how) && /how__table/.test(how) && /rules\/shadow-omens-rule-book-v4\.pdf/.test(how));
   const omenCards = fullDeck().filter((c) => omenOf(c));

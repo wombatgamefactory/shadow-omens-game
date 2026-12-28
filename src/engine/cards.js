@@ -8,7 +8,7 @@ export const SCRIBE = '0';
 export const CARD_COUNT = 48;
 
 /** Star signs in order (R1.7). */
-export const SIGNS = ['Ram', 'Bull', 'Twins', 'Crab', 'Lion', 'Maiden', 'Lady with scales', 'Scorpion', 'Archer', 'Goat', 'Water-bearer', 'Fish'];
+export const SIGNS = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
 export const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'];
 export const OBJECTS = ['Lantern', 'Skull', 'Key', 'Hourglass'];
 export const OMENS = ['Comet', 'Southern Cross', 'Hare', 'Raven'];

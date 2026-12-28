@@ -17,6 +17,7 @@ import { CONSTANTS } from './rules.js';
 import { SCRIBE, signOf, toCard } from './cards.js';
 import { getActionBlockReason } from './legality.js';
 import { dealHand } from './state.js';
+import { DRAW_PILE_SIZE } from './view.js';
 import { scorePile, gameResult } from './scoring.js';
 
 const emit = (events, ev) => { if (events) events.push(ev); };
@@ -74,6 +75,7 @@ function play(state, card, events) {
       break;
     }
     state.scribes++;
+    state.scribeAt.push(DRAW_PILE_SIZE - state.draw.length);
     state.measures.scribes++;
     emit(events, { type: 'scribe', seat, count: state.scribes });
     if (state.scribes >= CONSTANTS.SCRIBES) { endHand(state, 'third-scribe', seat, events); return; }

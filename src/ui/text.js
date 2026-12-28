@@ -44,7 +44,7 @@ export function previewText(hint) {
 export function idleText(myTurn, ticks = false) {
   if (!myTurn) return '';
   if (currentLook() === 'symbols') {
-    const table = ticks ? 'You can take any card with a tick.' : 'You can\'t take anything this turn.';
+    const table = ticks ? 'A tick marks a match.' : 'You can\'t take anything this turn.';
     return `${table} ${isTouch() ? 'Tap a card in your hand to see what it does, and again to play it.' : 'Point at a card in your hand to see what it does.'}`;
   }
   return isTouch() ? 'Tap a card, then tap it again to play it.' : 'Read the pictures, then play a card.';

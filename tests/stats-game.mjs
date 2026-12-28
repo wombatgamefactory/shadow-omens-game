@@ -69,13 +69,13 @@ const games = Array.from({ length: 24 }, (_, i) => finished(100 + i, { people: i
   check('record: is plain JSON', same(roundTrip(g.rec), g.rec));
 }
 {
-  // switched after the start: the record holds the look at the end
+  // the record holds the look that is on when the game ends
   setLook('pictures');
   const ctl = createController({ seats: [{ type: 'easy' }, { type: 'easy' }], seed: 3 });
   ctl.runBots();
   setLook('symbols');
   const rec = createRecorder(createStatsStore(memory)).gameEnd({ state: ctl.state, seats: ctl.seats, seed: 3 });
-  check('record: a switch in mid-game counts as the look switched to', rec.cards === 'symbols');
+  check('record: the kind of cards is read when the game ends', rec.cards === 'symbols');
 }
 
 // ---------- the CSV cells ----------

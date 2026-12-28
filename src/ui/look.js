@@ -1,5 +1,5 @@
 // look.js - which way the cards are shown: 'pictures' (the bare card) or 'symbols' (with the strip down its side).
-// It is a way of looking, not a rule: the engine never reads it, and either player may switch it at any time.
+// It is a way of looking, not a rule: the engine never reads it. It is chosen on the setup page and stays for the game.
 // The last choice is remembered in the browser. No DOM or storage at load (the bot Worker imports this file).
 
 export const LOOKS = ['pictures', 'symbols'];

@@ -1,5 +1,5 @@
 // ui-game-browser.mjs - this game's own browser checks: the pictures-only secrets (and that the check fails on a
-// planted leak), the rival's hand and drawn cards, the switch between the two looks, the hints, looking closer,
+// planted leak), the rival's hand and drawn cards, the two looks, the hints, looking closer,
 // that nothing lies on a card picture, that your own panel stays in sight while you point at your hand,
 // the one-window fit with a full table, and the Quit button. The shell checks are the kit's (tests/kit/ui-browser.mjs),
 // which runs this file when it has finished (tests/game-support.mjs GAME_BROWSER_SUITES).
@@ -23,7 +23,7 @@ const { check, done } = suite('ui-game-browser');
 const part = partFilter();
 
 /** Any season, object or omen named in markup: a word, an icon or a strip class. No card title holds one. */
-const NAMES_A_SYMBOL = /\b(spring|summer|autumn|winter|lantern|skull|key|hourglass|comet|southern cross|hare|raven)s?\b|icon-(sign|season|object|omen)-|icons\/(sign|season|object|omen)-|zc__strip|zc--symbols|data-cards="symbols"|can-take|tcard__tick|you can take it/i;
+const NAMES_A_SYMBOL = /\b(spring|summer|autumn|winter|lantern|skull|key|hourglass|comet|southern cross|hare|raven)s?\b|icon-(sign|season|object|omen)-|icons\/(sign|season|object|omen)-|zc__strip|zc--symbols|data-cards="symbols"|can-take|match-tick|you can take it|it has a match/i;
 
 const chromium = await requireChromium('ui-game-browser');
 const { base: BASE, close } = await serveRepo(ROOT);
@@ -84,7 +84,7 @@ const pageHand = (page) => page.$$eval('.hand .card', (els) => els.map((e) => e.
 const waitTurn = (page) => page.waitForSelector('.hand .card.is-legal, #continue, .end--game', { timeout: 20000 });
 const overBy = (page) => page.evaluate(() => [document.documentElement.scrollWidth - document.documentElement.clientWidth, document.documentElement.scrollHeight - window.innerHeight]);
 /** The turn's parts that do not lie wholly inside the window. */
-const outside = (page) => page.evaluate(() => ['.statusbar', '.felt', '.handbox', '.quitbox', '.player--rival', '.player--me'].filter((s) => {
+const outside = (page) => page.evaluate(() => ['.statusbar', '.deckbar', '.felt', '.handbox', '.quitbox', '.player--rival', '.player--me', '.guide'].filter((s) => {
   const e = document.querySelector(s);
   if (!e) return true;
   const r = e.getBoundingClientRect();
@@ -166,7 +166,8 @@ if (part('plant')) {
   const PLANTS = [
     ['a label that names the symbols', 'return look === \'symbols\' ? `${cardName(card)}: ${symbolsText(card)}` : cardName(card);', 'return `${cardName(card)}: ${symbolsText(card)}`;'],
     ['a strip drawn but hidden from sight', '${look === \'symbols\' ? stripHtml(card) : \'\'}', '${stripHtml(card)}'],
-    ['the ticks shown with the pictures only', 'look === \'symbols\' && vm.myTurn', 'vm.myTurn', 'src/ui/components.js'],
+    ['the table ticks shown with the pictures only', 'look === \'symbols\' && vm.myTurn', 'vm.myTurn', 'src/ui/components.js'],
+    ['the hand ticks shown with the pictures only', 'look === \'symbols\' && legal', 'legal', 'src/ui/components.js'],
   ];
   for (const [what, from, to, where = 'src/ui/cards.js'] of PLANTS) {
     const site = fs.mkdtempSync(path.join(os.tmpdir(), 'shadow-omens-plant-'));
@@ -185,7 +186,7 @@ if (part('plant')) {
   }
 }
 
-// ---------- the switch, and the hints in each look ----------
+// ---------- the hints in each look, the deck bar, and no switch between the looks in the game ----------
 if (part('switch')) {
   const page = await newPage();
   await start(page, { seed: 9, look: 'symbols' });
@@ -195,9 +196,11 @@ if (part('switch')) {
   const st = ctl.state;
   // a card of the hand that would take one on the table
   let tries = 0;
+  const played = [];
   const taker = () => st.hands[0].find((c) => st.table.some((t) => signOf(t) === signOf(c)));
   while (!taker() && tries++ < 6) {
     const c = st.hands[0][0];
+    played.push(c);
     await page.locator(`.hand .card[data-card="${c}"]`).click();
     ctl.play({ type: 'play', card: c });
     ctl.runBots();
@@ -206,28 +209,40 @@ if (part('switch')) {
   const card = taker();
   const takes = st.table.find((t) => signOf(t) === signOf(card));
   const canTake = st.table.filter((t) => st.hands[0].some((c) => signOf(c) === signOf(t))).sort().join();
-  const ticked = () => page.$$eval('.tcard.can-take', (els) => els.filter((e) => e.querySelector('.tcard__tick').getBoundingClientRect().width > 15).map((e) => e.dataset.table).sort().join());
+  const ticked = () => page.$$eval('.tcard.can-take', (els) => els.filter((e) => e.querySelector('.match-tick').getBoundingClientRect().width > 15).map((e) => e.dataset.table).sort().join());
   const atRest = await ticked();
   check('ticks, symbols: every card you can take is ticked before you point at anything', atRest === canTake && canTake !== '', `${atRest} v ${canTake}`);
   await page.locator(`.hand .card[data-card="${card}"]`).hover();
+  const hands = st.hands[0].filter((c) => st.table.some((t) => signOf(t) === signOf(c))).join();
+  const inHand = await page.$$eval('.hand .card.can-take', (els) => els.filter((e) => e.querySelector('.match-tick').getBoundingClientRect().width > 15).map((e) => e.dataset.card).join());
+  check('ticks, symbols: every hand card with a match is ticked too', inHand === hands && hands !== '', `${inHand} v ${hands}`);
   check('ticks, symbols: they stay while you point at a card', (await ticked()) === canTake);
   const symbols = await page.evaluate(() => ({ target: [...document.querySelectorAll('.tcard.is-target')].map((e) => e.dataset.table), line: document.querySelector('#preview').textContent }));
   check('hint, symbols: pointing at a hand card marks the table card it takes and says what it adds', symbols.target.join() === takes && symbols.line.startsWith(`Takes ${cardName(takes)}.`) && /points?|no new points/.test(symbols.line), JSON.stringify(symbols));
   const before = { places: await places(), hand: (await pageHand(page)).join(), status: await page.textContent('.statusbar__now') };
-  await page.click('[data-look-switch=pictures]');
+  const drawn = await page.evaluate(() => [document.querySelectorAll('.deckbar i').length, document.querySelectorAll('.deckbar i.is-drawn').length, document.querySelector('.deck__words').textContent]);
+  check('deck bar: 33 cells, the drawn ones dark, beside the count', drawn[0] === 33 && drawn[1] === 33 - st.draw.length && drawn[2] === `${st.draw.length} in the deck`, JSON.stringify(drawn));
+  check('looks: there is no switch in the game', (await page.locator('[data-look-switch], .lookswitch').count()) === 0);
+  // the same game again with the pictures only: chosen on the setup page
+  await start(page, { seed: 9, look: 'pictures' });
+  await waitTurn(page);
+  for (const c of played) {
+    await page.locator(`.hand .card[data-card="${c}"]`).click();
+    await waitTurn(page);
+  }
   const after = { places: await places(), hand: (await pageHand(page)).join(), status: await page.textContent('.statusbar__now') };
-  check('switch: the same turn, the same hand and every card in the same place', JSON.stringify(before) === JSON.stringify(after), JSON.stringify([before, after]));
-  check('switch: with pictures only no strip and no symbol is left in the page, for eyes or screen readers', (await page.locator('.zc__strip:not(.thumb .zc__strip)').count()) === 0 && !NAMES_A_SYMBOL.test(await openMarkup(page)) && (await page.getAttribute('[data-look-switch=pictures]', 'aria-pressed')) === 'true');
+  check('looks: the same turn, the same hand and every card in the same place in both', JSON.stringify(before) === JSON.stringify(after), JSON.stringify([before, after]));
+  check('looks: with pictures only no strip and no symbol is in the page, for eyes or screen readers', (await page.locator('.zc__strip:not(.thumb .zc__strip)').count()) === 0 && !NAMES_A_SYMBOL.test(await openMarkup(page)));
   await page.locator(`.hand .card[data-card="${card}"]`).hover();
-  const pictures = await page.evaluate(() => ({ marks: document.querySelectorAll('.tcard.is-target, .gain, .can-take, .tcard__tick').length, line: document.querySelector('#preview').textContent }));
+  const pictures = await page.evaluate(() => ({ marks: document.querySelectorAll('.tcard.is-target, .gain, .can-take, .match-tick').length, line: document.querySelector('#preview').textContent }));
   check('hint, pictures: nothing is marked and only the card pointed at is named', pictures.marks === 0 && pictures.line === `${cardName(card)}. Click to play it.`, JSON.stringify(pictures));
-  check('switch: the choice is remembered in the browser', (await page.evaluate(() => localStorage.getItem('shadow-omens-cards'))) === 'pictures');
+  check('looks: the choice is remembered in the browser', (await page.evaluate(() => localStorage.getItem('shadow-omens-cards'))) === 'pictures');
   await page.locator(`.hand .card[data-card="${card}"]`).click();
   await waitTurn(page);
-  check('switch: it stays after the next card is played', (await page.getAttribute('.table', 'data-cards')) === 'pictures');
+  check('looks: it stays after the next card is played', (await page.getAttribute('.table', 'data-cards')) === 'pictures');
   await page.reload();
   await page.waitForSelector('#setup-form');
-  check('switch: the setup page then starts on the last choice', await page.isChecked('input[name=cards][value=pictures]'));
+  check('looks: the setup page then starts on the last choice', await page.isChecked('input[name=cards][value=pictures]'));
   await page.context().close();
 }
 
@@ -314,8 +329,7 @@ if (part('closer')) {
   check('touch: the magnifier on a hand card opens it large without playing it', (await page.locator('.closer .big__art').count()) === 1 && (await pageHand(page)).join() === hand && (await page.locator('.hand .card.is-selected').count()) === 0);
   await page.locator('.closer__close').tap();
   await page.locator('.hand .card').first().tap();
-  await page.locator('[data-look-switch=pictures]').tap();
-  check('touch: switching keeps the card that was tapped once', (await page.locator('.hand .card.is-selected').count()) === 1 && (await page.locator('.zc__strip').count()) === 0);
+  check('touch: a card tapped once is chosen, not played', (await page.locator('.hand .card.is-selected').count()) === 1 && (await pageHand(page)).join() === hand);
   await page.locator('.tcard').first().tap();
   check('touch: tapping a table card opens it large, and no hover view is left behind', (await page.locator('.closer').count()) === 1 && (await page.locator('.lens:not([hidden])').count()) === 0);
   await page.locator('.closer__close').tap();
@@ -413,7 +427,7 @@ if (part('fit')) {
   };
   let seed = 1;
   while (!fills(seed) && seed < 3000) seed++;
-  for (const [w, h, look] of [[1280, 800, 'symbols'], [1440, 900, 'pictures'], [390, 844, 'symbols']]) {
+  for (const [w, h, look] of [[1280, 800], [1440, 900], [1366, 768], [390, 844]].flatMap(([a, b]) => [[a, b, 'symbols'], [a, b, 'pictures']])) {
     const touch = w < 700;
     const page = await newPage(w, h, touch ? { hasTouch: true, isMobile: true } : {});
     await start(page, { seed, look, types: two });
@@ -430,8 +444,7 @@ if (part('fit')) {
     await page.waitForSelector('.hand .card.is-legal');
     const tag = `${w} x ${h}`;
     check(`${tag}: twelve cards on the table`, (await page.locator('.tcard').count()) === 12, `seed ${seed}`);
-    for (const l of [look, look === 'symbols' ? 'pictures' : 'symbols']) {
-      if (l !== look) await page.click(`[data-look-switch=${l}]`);
+    for (const l of [look]) {
       const [x, y] = await overBy(page);
       if (touch) check(`${tag} ${l}: no sideways scroll`, x <= 0, `${x}px`);
       else {

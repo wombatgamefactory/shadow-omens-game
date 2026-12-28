@@ -64,23 +64,23 @@ const appHtml = (page) => page.evaluate(() => {
   return app.outerHTML + [...document.querySelectorAll('.lens:not([hidden]), .closer')].map((e) => e.outerHTML).join('');
 });
 
-await scenario('Both kinds of card, and switching in mid-game', async () => {
+await scenario('Both kinds of card', async () => {
   for (const [w, h, opts] of [[1280, 800, {}], [390, 844, TOUCH]]) {
-    const page = await newPage(w, h, opts);
-    await start(page, { seed: 31, look: 'pictures' });
-    await uncover(page);
-    await page.waitForSelector('.hand .card.is-legal');
-    check(`${w}px pictures: no strip, and no season, object or omen named for an uncaught card`, (await page.locator('.felt .zc__strip, .hand .zc__strip').count()) === 0 && !NAMES_A_SYMBOL.test(await appHtml(page)));
-    await shot(page, `pictures-${w}`);
-    const at = () => page.evaluate(() => [...document.querySelectorAll('.tcard')].map((e) => e.dataset.table).concat([...document.querySelectorAll('.hand .card')].map((e) => e.dataset.card)).join());
-    const before = await at();
-    await page.click('[data-look-switch=symbols]');
-    const strips = await page.locator('.felt .zc__strip, .hand .zc__strip').count();
-    check(`${w}px: switching to symbols gives every card on the table and in hand its strip, and moves nothing`, strips === (await page.locator('.tcard, .hand .card').count()) && (await at()) === before, `${strips} strips`);
-    await shot(page, `symbols-${w}`);
-    await page.click('[data-look-switch=pictures]');
-    check(`${w}px: and back to pictures, nothing named`, !NAMES_A_SYMBOL.test(await appHtml(page)) && (await at()) === before);
-    await page.close();
+    const seen = {};
+    for (const look of ['pictures', 'symbols']) {
+      const page = await newPage(w, h, opts);
+      await start(page, { seed: 31, look });
+      await uncover(page);
+      await page.waitForSelector('.hand .card.is-legal');
+      const strips = await page.locator('.felt .zc__strip, .hand .zc__strip').count();
+      if (look === 'pictures') check(`${w}px pictures: no strip, and no season, object or omen named for an uncaught card`, strips === 0 && !NAMES_A_SYMBOL.test(await appHtml(page)));
+      else check(`${w}px symbols: every card on the table and in hand has its strip`, strips === (await page.locator('.tcard, .hand .card').count()), `${strips} strips`);
+      check(`${w}px ${look}: no switch between the looks in the game`, (await page.locator('[data-look-switch]').count()) === 0);
+      seen[look] = await page.evaluate(() => [...document.querySelectorAll('.tcard')].map((e) => e.dataset.table).concat([...document.querySelectorAll('.hand .card')].map((e) => e.dataset.card)).join());
+      await shot(page, `${look}-${w}`);
+      await page.close();
+    }
+    check(`${w}px: the same deal lies the same way in both`, seen.pictures === seen.symbols && seen.pictures !== '');
   }
 });
 

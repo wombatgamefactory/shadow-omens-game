@@ -81,6 +81,7 @@ export function dealHand(state, events) {
   state.piles = [[], []];
   state.draw = draw;
   state.scribes = 0;
+  state.scribeAt = [];
   state.quit = [false, false];
   state.handClearSky = [0, 0];
   state.takes = [];
@@ -134,6 +135,7 @@ export function startGame(opts = {}) {
     piles: two(() => []),
     draw: [],
     scribes: 0, // Scribes drawn this hand
+    scribeAt: [], // which draw of the hand each of them was, counted from 1 (public: everyone saw it)
     quit: [false, false],
     clearSky: [0, 0], // over the game, this hand included
     handClearSky: [0, 0], // this hand

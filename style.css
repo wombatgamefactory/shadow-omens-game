@@ -109,6 +109,8 @@ a { color: var(--kit-link); }
 .how__icons { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 0; margin: 0 0 8px; }
 .how__icons li { display: flex; align-items: center; gap: 5px; }
 .how__icons .icon { width: 30px; height: 30px; }
+.how__icons--signs { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); }
+.how__icons--signs small { display: block; line-height: 1.1; color: var(--ink-soft); }
 .how__steps { padding-left: 1.3em; margin: 0 0 8px; }
 .how__steps p { margin-bottom: 6px; }
 .how__warn { border-left: 4px solid var(--scribe); background: #f3ddcf; padding: 8px 10px; border-radius: 4px; }
@@ -177,6 +179,7 @@ body[data-screen='game'] main { max-width: 1440px; padding: 0 12px 8px; }
 .scribes__words { display: flex; flex-direction: column; line-height: 1.1; font-size: 0.95rem; white-space: nowrap; }
 .scribes__words small { font-size: 0.75rem; color: #c9c0a8; }
 .deck { display: flex; align-items: center; gap: 7px; white-space: nowrap; font-size: 0.95rem; }
+.deck__words b { font: 700 1.5rem/1 var(--font-display); color: var(--gold-light); }
 .deck__pile { position: relative; display: block; width: 30px; height: 43px; }
 .deck__pile .deck__card { display: block; width: 30px; height: 43px; object-fit: cover; border-radius: 3px; box-shadow: 2px 2px 0 #0a1513, 3px 3px 0 var(--gold-deep); }
 .deck__fly { position: absolute; inset: 0; z-index: 12; animation: fly-me 0.6s ease-in forwards; }
@@ -189,10 +192,17 @@ body[data-screen='game'] main { max-width: 1440px; padding: 0 12px 8px; }
 .scoreline span { margin-left: 8px; white-space: nowrap; }
 .scoreline b { font-family: var(--font-display); font-size: 1.1rem; color: var(--gold-light); }
 .scoreline i { font-size: 0.85rem; color: #ffcfbd; }
-.lookswitch { display: flex; align-items: center; border: 1px solid var(--gold); border-radius: 999px; overflow: hidden; }
-.lookswitch__label { display: none; font-family: var(--font-display); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; padding: 0 8px; color: var(--gold-light); }
-.lookswitch__btn { font: 600 0.9rem var(--font-body); min-height: 34px; padding: 4px 11px; border: 0; background: transparent; color: var(--ivory); cursor: pointer; }
-.lookswitch__btn[aria-pressed='true'] { background: var(--gold-light); color: var(--ink); }
+/* the deck as a bar: gold cards are safe, red ones may hide a Scribe, dark ones are drawn */
+.deckbar { position: relative; flex: 1 1 100%; order: 4; height: 24px; }
+.deckbar__cells { display: flex; gap: 1px; height: 100%; padding: 3px; border: 1px solid var(--gold-deep); border-radius: 7px; background: #0a1513; }
+.deckbar__cells > i { position: relative; flex: 1 1 0; min-width: 0; border-radius: 2px; background: var(--gold-light); }
+.deckbar__cells > i.is-risky { background: #b8392d; }
+.deckbar__cells > i.is-drawn { background: #26403b; }
+.deckbar__cells > i.is-drawn.is-risky { background: #4d2622; }
+.deckbar__cells > i.is-scribe { z-index: 2; }
+.deckbar__scribe { position: absolute; left: 50%; top: 50%; width: 32px; height: 32px; max-width: none; margin: -16px 0 0 -16px; padding: 1px; border-radius: 50%; border: 2px solid #b8392d; background: var(--cream); }
+.deckbar .is-new .deckbar__scribe { animation: arrive 0.8s ease-out; }
+.deckbar__words { position: absolute; right: 0; top: 0; line-height: 24px; text-align: center; color: #fff; font: 700 0.78rem/24px var(--font-display); letter-spacing: 0.05em; text-shadow: 0 0 3px #5a120c, 0 0 3px #5a120c, 0 1px 2px #5a120c; pointer-events: none; white-space: nowrap; overflow: hidden; }
 .table.is-danger .statusbar { background: var(--scribe-deep); border-color: var(--gold-light); box-shadow: 0 0 0 2px var(--scribe); }
 .table.is-danger .scribes__words small { color: #f0c9bc; }
 
@@ -207,10 +217,10 @@ body[data-busy='1'] .area-centre { cursor: pointer; }
 .tcard { position: relative; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: zoom-in; border-radius: 8px; }
 .tcard:hover .zc { border-color: var(--gold-light); box-shadow: 0 0 0 2px var(--gold-light), 0 4px 10px rgba(0, 0, 0, 0.5); }
 .tcard.is-new { animation: arrive 0.5s ease-out; }
-/* a card you can take this turn: the tick sits on the corner of the strip, clear of the picture and the star sign */
-.tcard.can-take .zc { border-color: var(--gold-light); box-shadow: 0 0 0 2px var(--gold-light), 0 0 12px 1px rgba(232, 202, 120, 0.5); }
-.tcard__tick { position: absolute; left: -8px; top: -7px; z-index: 3; width: 23px; height: 23px; border-radius: 50%; border: 2px solid var(--felt-deep); background: var(--gold-light); pointer-events: none; }
-.tcard__tick::after { content: ''; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px; border: solid var(--ink); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+/* a match you can make this turn, on the table and in the hand: the tick sits on the corner of the strip, clear of the picture and the star sign */
+.can-take .zc { border-color: var(--gold-light); box-shadow: 0 0 0 2px var(--gold-light), 0 0 12px 1px rgba(232, 202, 120, 0.5); }
+.match-tick { position: absolute; left: -8px; top: -7px; z-index: 3; width: 23px; height: 23px; border-radius: 50%; border: 2px solid var(--felt-deep); background: var(--gold-light); pointer-events: none; }
+.match-tick::after { content: ''; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px; border: solid var(--ink); border-width: 0 3px 3px 0; transform: rotate(45deg); }
 .tcard.is-target .zc { border-color: var(--gold-light); box-shadow: 0 0 0 4px var(--gold-light), 0 0 22px 4px rgba(232, 202, 120, 0.75); }
 /* nothing ever lies on a picture: the marks sit in the name band (or, on a phone, in the gap under the card) */
 .gain { position: absolute; left: 50%; bottom: 2px; z-index: 3; transform: translateX(-50%); white-space: nowrap; height: 22px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--felt-deep); background: var(--gold-light); color: var(--ink); font: 800 0.82rem/20px var(--font-display); }
@@ -251,6 +261,8 @@ body[data-busy='1'] .area-centre { cursor: pointer; }
 /* the picture lifts, never the button: a button that moves from under the pointer flickers */
 .card .zc { transition: transform 0.12s ease, filter 0.2s ease; }
 .card.is-legal:hover .zc, .card.is-legal:focus-visible .zc { transform: translateY(-5px); border-color: var(--gold-light); box-shadow: 0 0 0 2px var(--gold-light), 0 10px 14px rgba(0, 0, 0, 0.5); }
+.card .match-tick { transition: transform 0.12s ease; }
+.card.is-legal:hover .match-tick, .card.is-legal:focus-visible .match-tick, .card.is-selected .match-tick { transform: translateY(-5px); }
 .card.is-selected .zc { transform: translateY(-5px); border-color: var(--gold-light); box-shadow: 0 0 0 4px var(--gold-light), 0 10px 14px rgba(0, 0, 0, 0.5); }
 .card.is-wait { cursor: default; }
 .card.is-wait .zc { filter: brightness(0.82) saturate(0.85); }
@@ -331,7 +343,7 @@ body[data-busy='1'] .area-centre { cursor: pointer; }
 .cab__total { display: inline-block; min-width: 15px; margin-left: 2px; padding: 0 2px; border-radius: 4px; font: 700 0.8rem/15px var(--font-display); vertical-align: middle; }
 .cab__total.is-none { opacity: 0.35; }
 .cab__total.is-set { background: var(--felt); color: var(--gold-light); }
-.cab tbody td { padding: 1px 0; height: 41px; border-radius: 5px; background: #f1e7cb; }
+.cab tbody td { padding: 1px 0; height: 39px; border-radius: 5px; background: #f1e7cb; }
 .cab__three { display: flex; justify-content: center; gap: 2px; }
 .cab__three > i { display: block; width: 21px; height: 37px; border-radius: 3px; border: 1px dashed #bfac7c; }
 .cab__cell.is-set { background: #ddd5ac; }
@@ -351,6 +363,16 @@ body[data-busy='1'] .area-centre { cursor: pointer; }
 .omens .pips { flex-direction: column; gap: 1px; }
 .omens .pips i { width: 7px; height: 7px; }
 .omens .pips i.is-out { background: var(--felt); border-color: var(--felt); }
+
+/* the scoring in short */
+.guide { padding: 4px 10px 5px; border-radius: 10px; border: 1px solid var(--gold-deep); background: var(--paper); font-size: 0.86rem; line-height: 1.2; }
+.guide h3 { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 1px; font: 700 0.85rem/1.3 var(--font-display); }
+.guide h3 small { font: 400 0.8rem/1.2 var(--font-body); color: var(--ink-soft); }
+.guide dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; margin: 0; }
+.guide dl > div { display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); }
+.guide dt { margin: 0; }
+.guide dt em { font-style: italic; font-weight: 700; }
+.guide dd { margin: 0; font-weight: 800; font-family: var(--font-display); white-space: nowrap; }
 
 .side__more { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
 .side .panel { flex: 1 1 140px; margin: 0; padding: 0 10px; box-shadow: none; border-radius: 10px; }
@@ -504,6 +526,7 @@ body[data-busy='1'] .area-centre { cursor: pointer; }
   /* without the strip there is room for a bigger picture in the same place */
   .game [data-cards='pictures'] :is(.felt, .hand) { --hp: min(calc((var(--cell) - 8px) / 0.589), 152px); }
   .felt { row-gap: 14px; }
+  .hand .card .match-tick { transform: none !important; } /* a lifted tick would touch the picture in the row above */
   .gain, .chip-who { bottom: auto; top: calc(100% - 3px); height: 16px; padding: 0 8px; font-size: 0.66rem; line-height: 14px; }
   .bug-button { width: 26px; height: 26px; right: 1px; font-size: 0.75rem; }
   .deck__words { font-size: 0.85rem; }
@@ -521,7 +544,7 @@ body[data-busy='1'] .area-centre { cursor: pointer; }
 }
 @media (min-width: 700px) and (max-width: 1099px) {
   .side { grid-template-columns: 1fr 1fr; align-items: start; }
-  .side__more { grid-column: 1 / -1; }
+  .side__more, .guide { grid-column: 1 / -1; }
   .hand { flex-wrap: nowrap; }
   .game { --hp: clamp(112px, calc((100vw - 330px) / 2.945), 180px); }
 }
@@ -534,13 +557,15 @@ body[data-busy='1'] .area-centre { cursor: pointer; }
   .game {
     grid-template-columns: minmax(0, 1fr) var(--side);
     --mainw: calc(min(100vw, 1440px) - var(--side) - 34px);
-    --hp: clamp(104px, min(calc((var(--mainw) - 312px) / 3.534), calc((100vh - 316px - var(--extra, 0px) - var(--loupe, 0px)) / 3)), 220px);
+    --hp: clamp(104px, min(calc((var(--mainw) - 312px) / 3.534), calc((100vh - 344px - var(--extra, 0px) - var(--loupe, 0px)) / 3)), 220px);
     --nameh: 26px;
   }
   .felt { grid-template-columns: repeat(6, var(--w)); }
   /* one height whatever it says, so the table never shifts */
-  .statusbar { flex-wrap: nowrap; height: 62px; padding-block: 2px; }
+  .statusbar { height: 90px; padding-block: 2px 4px; row-gap: 2px; align-content: space-between; }
   .statusbar__msg { flex: 1 1 0; order: 0; }
+  .deckbar { order: 1; }
+  .side summary { min-height: 28px; line-height: 28px; }
   .statusbar__now { min-height: 0; font-size: 0.95rem; line-height: 1.15; }
   .statusbar__warn { font-size: 0.85rem; line-height: 1.15; }
   .table.is-danger .statusbar__now { font-size: 0.9rem; line-height: 1.15; }
@@ -569,7 +594,6 @@ body[data-busy='1'] .area-centre { cursor: pointer; }
   .cab__three { gap: 1px; }
   .cab thead td, .cab thead th:first-child { width: 36px; }
   .cab tbody td { height: 34px; }
-  .lookswitch__label { display: none; }
   .side summary { font-size: 0.75rem; }
   .zc .zc__name { font-size: 9px; }
 }
@@ -578,10 +602,21 @@ body[data-busy='1'] .area-centre { cursor: pointer; }
 }
 @media (min-width: 1360px) {
   :root { --side: 390px; }
-  .lookswitch__label { display: inline; }
   .thumb .zc { --hp: 37px; }
   .cab__three > i { width: 23px; height: 39px; }
-  .cab tbody td { height: 43px; }
+  .cab tbody td { height: 41px; }
+}
+
+/* a laptop's short window: smaller filed cards, so the scoring and the panels under it stay in sight */
+@media (min-width: 1100px) and (max-height: 840px) {
+  .player .thumb .zc { --hp: 29px; }
+  .cab__three > i { width: 18px; height: 31px; }
+  .cab tbody td { height: 33px; }
+}
+@media (min-width: 1100px) and (max-width: 1199px) and (max-height: 840px) {
+  .player .thumb .zc { --hp: 26px; }
+  .cab__three > i { width: 17px; height: 28px; }
+  .cab tbody td { height: 30px; }
 }
 
 /* the stats screen: headings inside this game's own section */

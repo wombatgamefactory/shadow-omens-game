@@ -33,6 +33,7 @@ export function viewFor(state, seat) {
     piles: state.piles.map((p) => [...p]),
     drawCount: state.draw.length, // Scribes included (PV2)
     scribes: state.scribes,
+    scribeAt: [...state.scribeAt],
     quit: [...state.quit],
     clearSky: [...state.clearSky],
     handClearSky: [...state.handClearSky],
@@ -99,6 +100,7 @@ export function determinise(view, rng) {
     piles: view.piles.map((p) => [...p]),
     draw: [...rest.slice(0, clean), ...mixed],
     scribes: view.scribes,
+    scribeAt: [...view.scribeAt],
     quit: [...view.quit],
     clearSky: [...view.clearSky],
     handClearSky: [...view.handClearSky],

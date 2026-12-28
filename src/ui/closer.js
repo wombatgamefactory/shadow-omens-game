@@ -1,14 +1,12 @@
 // closer.js - everything the game does with its own listeners: looking closely at a card (a large view beside the
-// screen on hover or keyboard focus; a full-window view on a click, tap or the magnifier), and the in-game switch
-// between pictures and symbols. Nothing here runs until installCloser() is called in a browser.
+// screen on hover or keyboard focus; a full-window view on a click, tap or the magnifier). Nothing here runs until installCloser() is called in a browser.
 //
 // Elements say what they are with data attributes:
 //   data-look="<card>" data-lookkey="<where:card>"   show the large view while pointed at or focused
 //   data-zoom="<card>"                              a click opens the full-window view
-//   data-look-switch="pictures|symbols"             the switch
 
 import { bigHtml } from './cards.js';
-import { currentLook, setLook } from './look.js';
+import { currentLook } from './look.js';
 import { cardName } from '../engine/index.js';
 
 const REST_MS = 250; // the large view waits for the pointer (or the keyboard) to rest on a card
@@ -20,7 +18,6 @@ let lensKey = null;
 let timer = 0;
 let modal = null; // the full-window view
 let opener = null; // data-lookkey of what opened it
-let onSwitch = () => {};
 
 const closest = (t, sel) => (t && t.closest ? t.closest(sel) : null);
 
@@ -127,9 +124,8 @@ function openCloser(card, from) {
   modal.querySelector('.closer__close').focus({ preventScroll: true });
 }
 
-/** Installs the listeners once. `redraw` is called after the look is switched. */
-export function installCloser(redraw) {
-  if (redraw) onSwitch = redraw;
+/** Installs the listeners once. */
+export function installCloser() {
   if (installed || typeof document === 'undefined' || !document.addEventListener) return;
   installed = true;
 
@@ -165,13 +161,6 @@ export function installCloser(redraw) {
   document.addEventListener('click', (e) => {
     if (modal) {
       if (e.target === modal || closest(e.target, '.closer__close')) closeCloser();
-      return;
-    }
-    const sw = closest(e.target, '[data-look-switch]');
-    if (sw) {
-      hideLens();
-      const was = currentLook();
-      if (setLook(sw.dataset.lookSwitch) !== was) onSwitch();
       return;
     }
     hideLens(); // a card was played, or something else was chosen

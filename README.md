@@ -15,7 +15,7 @@ You choose how to see them, and you can change your mind in the middle of a game
 | Look | What you get |
 | --- | --- |
 | **Pictures only** | The bare picture. You read its season, object and any omen yourself, and nothing is pointed out before you play. |
-| **With symbols** | A strip down the side of each card names its star sign, season, object and omen, a tick marks every card on the table you can take, and a hint says what a card in your hand would do. |
+| **With symbols** | A strip down the side of each card names its star sign, season, object and omen, ticks mark every match between your hand and the table, and a hint says what a card in your hand would do. |
 
 Three more cards are Shadow Scribes, shuffled into the bottom of the deck.
 

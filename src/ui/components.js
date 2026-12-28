@@ -5,7 +5,7 @@
 // What may be named: a caught card may be named and counted in both looks. A card on the table or in a hand is
 // drawn by faceHtml() in the look that is on, and nothing else about it is ever written.
 
-import { scorePile, cardName, seasonOf, objectOf, omenOf, describeEvent, SEASONS, OBJECTS, OMENS } from '../engine/index.js';
+import { scorePile, cardName, seasonOf, objectOf, omenOf, describeEvent, SEASONS, OBJECTS, OMENS, DRAW_PILE_SIZE } from '../engine/index.js';
 import { esc, img, icon, slug, cardBackImg } from './assets.js';
 import { faceHtml, cardLabel, gives } from './cards.js';
 import { currentLook } from './look.js';
@@ -20,7 +20,7 @@ const LOUPE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ci
 
 const isBot = (vm, s) => vm.types[s] !== 'human';
 
-// ---------- the status bar: the hand number, the Scribes, the deck, what is happening, the switch ----------
+// ---------- the status bar: the hand number, the Scribes, the deck, what is happening, the deck bar ----------
 
 function scribesHtml(b) {
   const stage = b.stage && b.stage.kind === 'scribe' ? b.stage.count : 0;
@@ -59,9 +59,20 @@ export function statusText(vm) {
   return `${name} to play.`;
 }
 
-function switchHtml(look) {
-  const opt = (v, word) => `<button type="button" class="lookswitch__btn" data-look-switch="${v}" aria-pressed="${look === v}">${word}</button>`;
-  return `<div class="lookswitch" role="group" aria-label="How the cards are shown"><span class="lookswitch__label" aria-hidden="true">Cards</span>${opt('pictures', 'Pictures')}${opt('symbols', 'Symbols')}</div>`;
+/**
+ * The deck as a bar, one cell a card: drawn cards go dark from the left, and a Scribe is set where he was drawn.
+ * The red cells are the part of the deck the Scribes were shuffled into: a rule, not a secret.
+ */
+function deckBarHtml(b) {
+  const drawn = DRAW_PILE_SIZE - b.drawCount;
+  const cells = Array.from({ length: DRAW_PILE_SIZE }, (_, i) => {
+    const n = b.scribeAt.indexOf(i + 1) + 1;
+    const cls = [i < drawn ? 'is-drawn' : '', i >= b.safeDraws ? 'is-risky' : '', n ? 'is-scribe' : '', n && n === b.scribes && b.stage && b.stage.kind === 'scribe' ? 'is-new' : ''].filter(Boolean).join(' ');
+    return `<i${cls ? ` class="${cls}"` : ''}>${n ? icon('scribe', { cls: 'deckbar__scribe' }) : ''}</i>`;
+  }).join('');
+  const label = `${b.drawCount} of ${DRAW_PILE_SIZE} cards left in the deck. ${b.scribes} of 3 Scribes drawn.${drawn < b.safeDraws ? ` None can come in the next ${b.safeDraws - drawn}.` : ''}`;
+  const words = drawn <= b.safeDraws ? `<span class="deckbar__words" style="left:${(100 * b.safeDraws) / DRAW_PILE_SIZE}%">Scribes hide here</span>` : '';
+  return `<div class="deckbar" role="img" aria-label="${label}" title="${label}"><span class="deckbar__cells">${cells}</span>${words}</div>`;
 }
 
 /** Both scores in one line, for a narrow screen where the players' panels are below the hand. */
@@ -73,13 +84,15 @@ function scorelineHtml(vm) {
 
 // ---------- the table ----------
 
+const TICK = '<span class="match-tick" aria-hidden="true"></span>';
+
 /** The table cards the hand on show could take this turn, from the engine's own hints. Never with the pictures only. */
 function takeable(vm, look) {
   return new Set(look === 'symbols' && vm.myTurn ? [...vm.hints.values()].map((h) => h && h.taken).filter(Boolean) : []);
 }
 
 function tableCard(card, look, { cls = '', can = false } = {}) {
-  return `<button type="button" class="tcard${cls ? ` ${cls}` : ''}${can ? ' can-take' : ''}" data-table="${card}" data-look="${card}" data-lookkey="table:${card}" data-zoom="${card}" aria-label="${esc(cardLabel(card, look))}.${can ? ' You can take it.' : ''} Look closer">${faceHtml(card, { look })}${can ? '<span class="tcard__tick" aria-hidden="true"></span>' : ''}</button>`;
+  return `<button type="button" class="tcard${cls ? ` ${cls}` : ''}${can ? ' can-take' : ''}" data-table="${card}" data-look="${card}" data-lookkey="table:${card}" data-zoom="${card}" aria-label="${esc(cardLabel(card, look))}.${can ? ' You can take it.' : ''} Look closer">${faceHtml(card, { look })}${can ? TICK : ''}</button>`;
 }
 
 function placeHtml(vm, i, look, tail, can) {
@@ -144,7 +157,7 @@ export function tableHtml(vm) {
       ${scribesHtml(b)}
       <div class="deck"><span class="deck__pile">${cardBackImg('deck__card')}${drawing}</span><span class="deck__words"><b>${b.drawCount}</b> in the deck</span></div>
       <div class="statusbar__msg"><p class="statusbar__now">${esc(statusText(vm))}</p>${b.scribes === 2 && b.phase !== 'over' ? '<p class="statusbar__warn">Two Scribes are out. The next one ends the hand.</p>' : ''}</div>
-      ${switchHtml(look)}
+      ${deckBarHtml(b)}
       ${scorelineHtml(vm)}
     </div>
     <div class="area-centre">
@@ -163,11 +176,14 @@ export function handHtml(vm) {
   const items = vm.hand.map((card) => {
     const reason = vm.reasons.get(card) || null;
     const legal = vm.myTurn && !reason;
+    const hint = look === 'symbols' && legal ? vm.hints.get(card) : null;
+    const match = !!(hint && hint.taken); // it takes a card on the table: ticked, like that card
     const cls = ['card'];
+    if (match) cls.push('can-take');
     if (!vm.myTurn) cls.push('is-wait'); else cls.push(legal ? 'is-legal' : 'is-blocked');
     if (vm.ui.selected === card) cls.push('is-selected');
     if (st && st.kind === 'draw' && st.card === card && st.seat === vm.shown) cls.push('is-fresh');
-    return `<div class="hslot"><button type="button" class="${cls.join(' ')}" data-action="play" data-card="${card}" data-look="${card}" data-lookkey="hand:${card}"${reason ? ` title="${esc(reason)}"` : ''} aria-label="${esc(cardLabel(card, look))}"${legal ? '' : ' aria-disabled="true"'}>${faceHtml(card, { look })}</button><button type="button" class="loupe" tabindex="-1" data-zoom="${card}" aria-label="Look closer at ${esc(cardName(card))}">${LOUPE}</button></div>`;
+    return `<div class="hslot"><button type="button" class="${cls.join(' ')}" data-action="play" data-card="${card}" data-look="${card}" data-lookkey="hand:${card}"${reason ? ` title="${esc(reason)}"` : ''} aria-label="${esc(cardLabel(card, look))}${match ? '. It has a match' : ''}"${legal ? '' : ' aria-disabled="true"'}>${faceHtml(card, { look })}${match ? TICK : ''}</button><button type="button" class="loupe" tabindex="-1" data-zoom="${card}" aria-label="Look closer at ${esc(cardName(card))}">${LOUPE}</button></div>`;
   }).join('');
   return `<div class="hand" role="group" aria-label="${esc(vm.humanSeats.length > 1 ? `${vm.names[vm.shown]}'s hand` : 'Your hand')}">${items}</div>`;
 }
@@ -278,12 +294,26 @@ function panelHtml(vm, seat) {
   </article>`;
 }
 
+/** The scoring in short, always in sight under the players. The exact wording is in How to play. */
+const GUIDE = [
+  ['5 of one season or one object*', '1', 'Each extra', '+1'],
+  ['3 of one season <em>and</em> object', '5', 'Clear Sky', '2'],
+  ['2 of one omen', '1', 'All 3', '5'],
+];
+function guideHtml() {
+  return `<section class="guide" aria-label="How to score">
+      <h3>How to score <small>* your largest set only</small></h3>
+      <dl>${GUIDE.map(([what, k, more, k2]) => `<div><dt>${what}</dt><dd>${k}</dd></div><div><dt>${more}</dt><dd>${k2}</dd></div>`).join('')}</dl>
+    </section>`;
+}
+
 export function sideHtml(vm) {
   const open = (k) => (vm.ui.panels[k] ? ' open' : '');
   const items = vm.log.slice().reverse().slice(0, 80).map((l) => `<li class="log__item log__item--${esc(l.kind)}">${esc(l.text)}</li>`).join('');
   return `<aside class="side" data-cards="${currentLook()}">
     ${panelHtml(vm, 1 - vm.me)}
     ${panelHtml(vm, vm.me)}
+    ${guideHtml()}
     <div class="side__more">
       <details class="panel" data-panel="pad"${open('pad')}><summary>Score pad</summary>${padHtml(vm)}</details>
       <details class="panel" data-panel="log"${open('log')}><summary>What happened</summary><ol class="log__list" id="log">${items || '<li class="log__item">Nothing yet.</li>'}</ol></details>
