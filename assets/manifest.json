@@ -1,0 +1,1428 @@
+{
+ "version": 1,
+ "total_bytes": 18202561,
+ "strip": {
+  "colours": {
+   "sign": "#f7efdc",
+   "spring": "#f7c9d5",
+   "summer": "#a9d3ae",
+   "autumn": "#f6c48f",
+   "winter": "#7db1d6",
+   "scribe": "#8a1f1b",
+   "clear-sky": "#cfe6f2",
+   "frame": "#1d3431",
+   "gold": "#c9a24b",
+   "ivory": "#f1e6cc"
+  },
+  "mm": {
+   "height": 77.03,
+   "width": 57.26,
+   "stripWidth": 11.33,
+   "gap": 0.5,
+   "pictureWidth": 45.43,
+   "signCellHeight": 11.73,
+   "signGap": 0.5
+  },
+  "fractions": {
+   "stripWidthOfHeight": 0.1471,
+   "gapOfHeight": 0.0065,
+   "signCellHeightOfHeight": 0.1523,
+   "seasonTopOfHeight": 0.1588
+  },
+  "icons": {
+   "sign": {
+    "left": 0.06,
+    "top": 0.0108,
+    "width": 0.8826
+   },
+   "season": {
+    "left": 0.0777,
+    "top": 0.1847,
+    "width": 0.8473
+   },
+   "object": {
+    "left": 0.0777,
+    "top": 0.347,
+    "width": 0.8473
+   },
+   "omen": {
+    "left": 0.038,
+    "top": 0.5041,
+    "width": 0.9267
+   }
+  },
+  "note": "icons: left and width are fractions of the strip's width, top a fraction of the card's inner height; each icon is square"
+ },
+ "assets": [
+  {
+   "id": "card-01",
+   "file": "cards/card-01.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 73136,
+   "status": "real",
+   "what": "The Sleeping Sentry",
+   "source": "images/01-the-sleeping-sentry.png"
+  },
+  {
+   "id": "large-01",
+   "file": "cards/large-01.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 236110,
+   "status": "real",
+   "what": "The Sleeping Sentry, large",
+   "source": "images/01-the-sleeping-sentry.png"
+  },
+  {
+   "id": "card-02",
+   "file": "cards/card-02.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 72662,
+   "status": "real",
+   "what": "The False Alarm",
+   "source": "images/02-the-false-alarm.png"
+  },
+  {
+   "id": "large-02",
+   "file": "cards/large-02.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 247310,
+   "status": "real",
+   "what": "The False Alarm, large",
+   "source": "images/02-the-false-alarm.png"
+  },
+  {
+   "id": "card-03",
+   "file": "cards/card-03.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 96074,
+   "status": "real",
+   "what": "The Open Gate",
+   "source": "images/03-the-open-gate.png"
+  },
+  {
+   "id": "large-03",
+   "file": "cards/large-03.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 304028,
+   "status": "real",
+   "what": "The Open Gate, large",
+   "source": "images/03-the-open-gate.png"
+  },
+  {
+   "id": "card-04",
+   "file": "cards/card-04.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 62762,
+   "status": "real",
+   "what": "The Fallen Comrade",
+   "source": "images/04-the-fallen-comrade.png"
+  },
+  {
+   "id": "large-04",
+   "file": "cards/large-04.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 206950,
+   "status": "real",
+   "what": "The Fallen Comrade, large",
+   "source": "images/04-the-fallen-comrade.png"
+  },
+  {
+   "id": "card-05",
+   "file": "cards/card-05.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 92324,
+   "status": "real",
+   "what": "The Buried Secret",
+   "source": "images/05-the-buried-secret.png"
+  },
+  {
+   "id": "large-05",
+   "file": "cards/large-05.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 300914,
+   "status": "real",
+   "what": "The Buried Secret, large",
+   "source": "images/05-the-buried-secret.png"
+  },
+  {
+   "id": "card-06",
+   "file": "cards/card-06.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 84582,
+   "status": "real",
+   "what": "The Wrong Turning",
+   "source": "images/06-the-wrong-turning.png"
+  },
+  {
+   "id": "large-06",
+   "file": "cards/large-06.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 276114,
+   "status": "real",
+   "what": "The Wrong Turning, large",
+   "source": "images/06-the-wrong-turning.png"
+  },
+  {
+   "id": "card-07",
+   "file": "cards/card-07.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 88550,
+   "status": "real",
+   "what": "The Lost Calf",
+   "source": "images/07-the-lost-calf.png"
+  },
+  {
+   "id": "large-07",
+   "file": "cards/large-07.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 288044,
+   "status": "real",
+   "what": "The Lost Calf, large",
+   "source": "images/07-the-lost-calf.png"
+  },
+  {
+   "id": "card-08",
+   "file": "cards/card-08.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 76856,
+   "status": "real",
+   "what": "The Empty Chair",
+   "source": "images/08-the-empty-chair.png"
+  },
+  {
+   "id": "large-08",
+   "file": "cards/large-08.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 265410,
+   "status": "real",
+   "what": "The Empty Chair, large",
+   "source": "images/08-the-empty-chair.png"
+  },
+  {
+   "id": "card-09",
+   "file": "cards/card-09.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 94656,
+   "status": "real",
+   "what": "The Shared Secret",
+   "source": "images/09-the-shared-secret.png"
+  },
+  {
+   "id": "large-09",
+   "file": "cards/large-09.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 294768,
+   "status": "real",
+   "what": "The Shared Secret, large",
+   "source": "images/09-the-shared-secret.png"
+  },
+  {
+   "id": "card-10",
+   "file": "cards/card-10.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 60164,
+   "status": "real",
+   "what": "The Missing Shadow",
+   "source": "images/10-the-missing-shadow.png"
+  },
+  {
+   "id": "large-10",
+   "file": "cards/large-10.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 192778,
+   "status": "real",
+   "what": "The Missing Shadow, large",
+   "source": "images/10-the-missing-shadow.png"
+  },
+  {
+   "id": "card-11",
+   "file": "cards/card-11.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 100224,
+   "status": "real",
+   "what": "The Parting",
+   "source": "images/11-the-parting.png"
+  },
+  {
+   "id": "large-11",
+   "file": "cards/large-11.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 306522,
+   "status": "real",
+   "what": "The Parting, large",
+   "source": "images/11-the-parting.png"
+  },
+  {
+   "id": "card-12",
+   "file": "cards/card-12.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 82278,
+   "status": "real",
+   "what": "The Sign in the Sky",
+   "source": "images/12-the-sign-in-the-sky.png"
+  },
+  {
+   "id": "large-12",
+   "file": "cards/large-12.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 259460,
+   "status": "real",
+   "what": "The Sign in the Sky, large",
+   "source": "images/12-the-sign-in-the-sky.png"
+  },
+  {
+   "id": "card-13",
+   "file": "cards/card-13.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 75738,
+   "status": "real",
+   "what": "The Warning Light",
+   "source": "images/13-the-warning-light.png"
+  },
+  {
+   "id": "large-13",
+   "file": "cards/large-13.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 244280,
+   "status": "real",
+   "what": "The Warning Light, large",
+   "source": "images/13-the-warning-light.png"
+  },
+  {
+   "id": "card-14",
+   "file": "cards/card-14.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 75610,
+   "status": "real",
+   "what": "The Rising Tide",
+   "source": "images/14-the-rising-tide.png"
+  },
+  {
+   "id": "large-14",
+   "file": "cards/large-14.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 249616,
+   "status": "real",
+   "what": "The Rising Tide, large",
+   "source": "images/14-the-rising-tide.png"
+  },
+  {
+   "id": "card-15",
+   "file": "cards/card-15.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 65166,
+   "status": "real",
+   "what": "The Faces Below",
+   "source": "images/15-the-faces-below.png"
+  },
+  {
+   "id": "large-15",
+   "file": "cards/large-15.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 219980,
+   "status": "real",
+   "what": "The Faces Below, large",
+   "source": "images/15-the-faces-below.png"
+  },
+  {
+   "id": "card-16",
+   "file": "cards/card-16.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 88250,
+   "status": "real",
+   "what": "The Locked Door",
+   "source": "images/16-the-locked-door.png"
+  },
+  {
+   "id": "large-16",
+   "file": "cards/large-16.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 270028,
+   "status": "real",
+   "what": "The Locked Door, large",
+   "source": "images/16-the-locked-door.png"
+  },
+  {
+   "id": "card-17",
+   "file": "cards/card-17.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 93584,
+   "status": "real",
+   "what": "The Long Sleep",
+   "source": "images/17-the-long-sleep.png"
+  },
+  {
+   "id": "large-17",
+   "file": "cards/large-17.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 304778,
+   "status": "real",
+   "what": "The Long Sleep, large",
+   "source": "images/17-the-long-sleep.png"
+  },
+  {
+   "id": "card-18",
+   "file": "cards/card-18.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 78790,
+   "status": "real",
+   "what": "The Dying Flame",
+   "source": "images/18-the-dying-flame.png"
+  },
+  {
+   "id": "large-18",
+   "file": "cards/large-18.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 269782,
+   "status": "real",
+   "what": "The Dying Flame, large",
+   "source": "images/18-the-dying-flame.png"
+  },
+  {
+   "id": "card-19",
+   "file": "cards/card-19.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 96226,
+   "status": "real",
+   "what": "The Uninvited Guest",
+   "source": "images/19-the-uninvited-guest.png"
+  },
+  {
+   "id": "large-19",
+   "file": "cards/large-19.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 305052,
+   "status": "real",
+   "what": "The Uninvited Guest, large",
+   "source": "images/19-the-uninvited-guest.png"
+  },
+  {
+   "id": "card-20",
+   "file": "cards/card-20.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 51676,
+   "status": "real",
+   "what": "The Fallen Rival",
+   "source": "images/20-the-fallen-rival.png"
+  },
+  {
+   "id": "large-20",
+   "file": "cards/large-20.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 168960,
+   "status": "real",
+   "what": "The Fallen Rival, large",
+   "source": "images/20-the-fallen-rival.png"
+  },
+  {
+   "id": "card-21",
+   "file": "cards/card-21.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 92780,
+   "status": "real",
+   "what": "The Cold Proposal",
+   "source": "images/21-the-cold-proposal.png"
+  },
+  {
+   "id": "large-21",
+   "file": "cards/large-21.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 296668,
+   "status": "real",
+   "what": "The Cold Proposal, large",
+   "source": "images/21-the-cold-proposal.png"
+  },
+  {
+   "id": "card-22",
+   "file": "cards/card-22.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 95176,
+   "status": "real",
+   "what": "The Forbidden Garden",
+   "source": "images/22-the-forbidden-garden.png"
+  },
+  {
+   "id": "large-22",
+   "file": "cards/large-22.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 322388,
+   "status": "real",
+   "what": "The Forbidden Garden, large",
+   "source": "images/22-the-forbidden-garden.png"
+  },
+  {
+   "id": "card-23",
+   "file": "cards/card-23.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 82026,
+   "status": "real",
+   "what": "The Thing in the Corn",
+   "source": "images/23-the-thing-in-the-corn.png"
+  },
+  {
+   "id": "large-23",
+   "file": "cards/large-23.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 278770,
+   "status": "real",
+   "what": "The Thing in the Corn, large",
+   "source": "images/23-the-thing-in-the-corn.png"
+  },
+  {
+   "id": "card-24",
+   "file": "cards/card-24.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 80720,
+   "status": "real",
+   "what": "The Long Wait",
+   "source": "images/24-the-long-wait.png"
+  },
+  {
+   "id": "large-24",
+   "file": "cards/large-24.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 266092,
+   "status": "real",
+   "what": "The Long Wait, large",
+   "source": "images/24-the-long-wait.png"
+  },
+  {
+   "id": "card-25",
+   "file": "cards/card-25.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 88346,
+   "status": "real",
+   "what": "The Thumb on the Scale",
+   "source": "images/25-the-thumb-on-the-scale.png"
+  },
+  {
+   "id": "large-25",
+   "file": "cards/large-25.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 265452,
+   "status": "real",
+   "what": "The Thumb on the Scale, large",
+   "source": "images/25-the-thumb-on-the-scale.png"
+  },
+  {
+   "id": "card-26",
+   "file": "cards/card-26.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 85416,
+   "status": "real",
+   "what": "The Verdict",
+   "source": "images/26-the-verdict.png"
+  },
+  {
+   "id": "large-26",
+   "file": "cards/large-26.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 277966,
+   "status": "real",
+   "what": "The Verdict, large",
+   "source": "images/26-the-verdict.png"
+  },
+  {
+   "id": "card-27",
+   "file": "cards/card-27.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 90478,
+   "status": "real",
+   "what": "The Broken Balance",
+   "source": "images/27-the-broken-balance.png"
+  },
+  {
+   "id": "large-27",
+   "file": "cards/large-27.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 301460,
+   "status": "real",
+   "what": "The Broken Balance, large",
+   "source": "images/27-the-broken-balance.png"
+  },
+  {
+   "id": "card-28",
+   "file": "cards/card-28.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 76672,
+   "status": "real",
+   "what": "The Lifted Blindfold",
+   "source": "images/28-the-lifted-blindfold.png"
+  },
+  {
+   "id": "large-28",
+   "file": "cards/large-28.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 232348,
+   "status": "real",
+   "what": "The Lifted Blindfold, large",
+   "source": "images/28-the-lifted-blindfold.png"
+  },
+  {
+   "id": "card-29",
+   "file": "cards/card-29.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 77968,
+   "status": "real",
+   "what": "The Listener",
+   "source": "images/29-the-listener.png"
+  },
+  {
+   "id": "large-29",
+   "file": "cards/large-29.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 241102,
+   "status": "real",
+   "what": "The Listener, large",
+   "source": "images/29-the-listener.png"
+  },
+  {
+   "id": "card-30",
+   "file": "cards/card-30.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 79322,
+   "status": "real",
+   "what": "The Poisoned Cup",
+   "source": "images/30-the-poisoned-cup.png"
+  },
+  {
+   "id": "large-30",
+   "file": "cards/large-30.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 249806,
+   "status": "real",
+   "what": "The Poisoned Cup, large",
+   "source": "images/30-the-poisoned-cup.png"
+  },
+  {
+   "id": "card-31",
+   "file": "cards/card-31.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 77326,
+   "status": "real",
+   "what": "The Unquiet Grave",
+   "source": "images/31-the-unquiet-grave.png"
+  },
+  {
+   "id": "large-31",
+   "file": "cards/large-31.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 242106,
+   "status": "real",
+   "what": "The Unquiet Grave, large",
+   "source": "images/31-the-unquiet-grave.png"
+  },
+  {
+   "id": "card-32",
+   "file": "cards/card-32.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 68560,
+   "status": "real",
+   "what": "The Burning Letter",
+   "source": "images/32-the-burning-letter.png"
+  },
+  {
+   "id": "large-32",
+   "file": "cards/large-32.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 224952,
+   "status": "real",
+   "what": "The Burning Letter, large",
+   "source": "images/32-the-burning-letter.png"
+  },
+  {
+   "id": "card-33",
+   "file": "cards/card-33.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 76258,
+   "status": "real",
+   "what": "The Loosed Arrow",
+   "source": "images/33-the-loosed-arrow.png"
+  },
+  {
+   "id": "large-33",
+   "file": "cards/large-33.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 251328,
+   "status": "real",
+   "what": "The Loosed Arrow, large",
+   "source": "images/33-the-loosed-arrow.png"
+  },
+  {
+   "id": "card-34",
+   "file": "cards/card-34.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 89056,
+   "status": "real",
+   "what": "The Stayed Hand",
+   "source": "images/34-the-stayed-hand.png"
+  },
+  {
+   "id": "large-34",
+   "file": "cards/large-34.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 300184,
+   "status": "real",
+   "what": "The Stayed Hand, large",
+   "source": "images/34-the-stayed-hand.png"
+  },
+  {
+   "id": "card-35",
+   "file": "cards/card-35.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 101704,
+   "status": "real",
+   "what": "The Vanished Trail",
+   "source": "images/35-the-vanished-trail.png"
+  },
+  {
+   "id": "large-35",
+   "file": "cards/large-35.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 324594,
+   "status": "real",
+   "what": "The Vanished Trail, large",
+   "source": "images/35-the-vanished-trail.png"
+  },
+  {
+   "id": "card-36",
+   "file": "cards/card-36.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 71146,
+   "status": "real",
+   "what": "The Wild Hunt",
+   "source": "images/36-the-wild-hunt.png"
+  },
+  {
+   "id": "large-36",
+   "file": "cards/large-36.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 225982,
+   "status": "real",
+   "what": "The Wild Hunt, large",
+   "source": "images/36-the-wild-hunt.png"
+  },
+  {
+   "id": "card-37",
+   "file": "cards/card-37.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 86748,
+   "status": "real",
+   "what": "The Prophecy",
+   "source": "images/37-the-prophecy.png"
+  },
+  {
+   "id": "large-37",
+   "file": "cards/large-37.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 275732,
+   "status": "real",
+   "what": "The Prophecy, large",
+   "source": "images/37-the-prophecy.png"
+  },
+  {
+   "id": "card-38",
+   "file": "cards/card-38.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 68360,
+   "status": "real",
+   "what": "The Missed Star",
+   "source": "images/38-the-missed-star.png"
+  },
+  {
+   "id": "large-38",
+   "file": "cards/large-38.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 243646,
+   "status": "real",
+   "what": "The Missed Star, large",
+   "source": "images/38-the-missed-star.png"
+  },
+  {
+   "id": "card-39",
+   "file": "cards/card-39.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 97416,
+   "status": "real",
+   "what": "The Secret Dance",
+   "source": "images/39-the-secret-dance.png"
+  },
+  {
+   "id": "large-39",
+   "file": "cards/large-39.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 309442,
+   "status": "real",
+   "what": "The Secret Dance, large",
+   "source": "images/39-the-secret-dance.png"
+  },
+  {
+   "id": "card-40",
+   "file": "cards/card-40.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 85710,
+   "status": "real",
+   "what": "The Scattered Pages",
+   "source": "images/40-the-scattered-pages.png"
+  },
+  {
+   "id": "large-40",
+   "file": "cards/large-40.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 271078,
+   "status": "real",
+   "what": "The Scattered Pages, large",
+   "source": "images/40-the-scattered-pages.png"
+  },
+  {
+   "id": "card-41",
+   "file": "cards/card-41.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 77484,
+   "status": "real",
+   "what": "The Voice in the Well",
+   "source": "images/41-the-voice-in-the-well.png"
+  },
+  {
+   "id": "large-41",
+   "file": "cards/large-41.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 237870,
+   "status": "real",
+   "what": "The Voice in the Well, large",
+   "source": "images/41-the-voice-in-the-well.png"
+  },
+  {
+   "id": "card-42",
+   "file": "cards/card-42.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 77486,
+   "status": "real",
+   "what": "The Last Drop",
+   "source": "images/42-the-last-drop.png"
+  },
+  {
+   "id": "large-42",
+   "file": "cards/large-42.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 259130,
+   "status": "real",
+   "what": "The Last Drop, large",
+   "source": "images/42-the-last-drop.png"
+  },
+  {
+   "id": "card-43",
+   "file": "cards/card-43.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 89276,
+   "status": "real",
+   "what": "The Overflowing Cup",
+   "source": "images/43-the-overflowing-cup.png"
+  },
+  {
+   "id": "large-43",
+   "file": "cards/large-43.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 278042,
+   "status": "real",
+   "what": "The Overflowing Cup, large",
+   "source": "images/43-the-overflowing-cup.png"
+  },
+  {
+   "id": "card-44",
+   "file": "cards/card-44.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 78122,
+   "status": "real",
+   "what": "The Frozen Fountain",
+   "source": "images/44-the-frozen-fountain.png"
+  },
+  {
+   "id": "large-44",
+   "file": "cards/large-44.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 240656,
+   "status": "real",
+   "what": "The Frozen Fountain, large",
+   "source": "images/44-the-frozen-fountain.png"
+  },
+  {
+   "id": "card-45",
+   "file": "cards/card-45.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 84260,
+   "status": "real",
+   "what": "The Stolen Glance",
+   "source": "images/45-the-stolen-glance.png"
+  },
+  {
+   "id": "large-45",
+   "file": "cards/large-45.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 268240,
+   "status": "real",
+   "what": "The Stolen Glance, large",
+   "source": "images/45-the-stolen-glance.png"
+  },
+  {
+   "id": "card-46",
+   "file": "cards/card-46.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 69410,
+   "status": "real",
+   "what": "The Midnight Waltz",
+   "source": "images/46-the-midnight-waltz.png"
+  },
+  {
+   "id": "large-46",
+   "file": "cards/large-46.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 230840,
+   "status": "real",
+   "what": "The Midnight Waltz, large",
+   "source": "images/46-the-midnight-waltz.png"
+  },
+  {
+   "id": "card-47",
+   "file": "cards/card-47.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 99230,
+   "status": "real",
+   "what": "The Bitter Quarrel",
+   "source": "images/47-the-bitter-quarrel.png"
+  },
+  {
+   "id": "large-47",
+   "file": "cards/large-47.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 326092,
+   "status": "real",
+   "what": "The Bitter Quarrel, large",
+   "source": "images/47-the-bitter-quarrel.png"
+  },
+  {
+   "id": "card-48",
+   "file": "cards/card-48.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 61948,
+   "status": "real",
+   "what": "The Thin Ice",
+   "source": "images/48-the-thin-ice.png"
+  },
+  {
+   "id": "large-48",
+   "file": "cards/large-48.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 197068,
+   "status": "real",
+   "what": "The Thin Ice, large",
+   "source": "images/48-the-thin-ice.png"
+  },
+  {
+   "id": "card-scribe",
+   "file": "cards/card-scribe.webp",
+   "width": 365,
+   "height": 645,
+   "bytes": 73094,
+   "status": "real",
+   "what": "The Shadow Scribe",
+   "source": "images/the-shadow-scribe.png"
+  },
+  {
+   "id": "large-scribe",
+   "file": "cards/large-scribe.webp",
+   "width": 679,
+   "height": 1200,
+   "bytes": 235274,
+   "status": "real",
+   "what": "The Shadow Scribe, large",
+   "source": "images/the-shadow-scribe.png"
+  },
+  {
+   "id": "card-clear-sky",
+   "file": "cards/card-clear-sky.webp",
+   "width": 360,
+   "height": 645,
+   "bytes": 96942,
+   "status": "real",
+   "what": "Clear Sky",
+   "source": "images/clear-sky.png"
+  },
+  {
+   "id": "large-clear-sky",
+   "file": "cards/large-clear-sky.webp",
+   "width": 670,
+   "height": 1200,
+   "bytes": 323904,
+   "status": "real",
+   "what": "Clear Sky, large",
+   "source": "images/clear-sky.png"
+  },
+  {
+   "id": "card-back",
+   "file": "cards/card-back.webp",
+   "width": 360,
+   "height": 515,
+   "bytes": 81978,
+   "status": "real",
+   "what": "Card back",
+   "source": "images/small-card-back.png"
+  },
+  {
+   "id": "card-back-clear-sky",
+   "file": "cards/card-back-clear-sky.webp",
+   "width": 360,
+   "height": 515,
+   "bytes": 78074,
+   "status": "real",
+   "what": "Back of a Clear Sky card",
+   "source": "images/small-card-back-clear-sky.png"
+  },
+  {
+   "id": "icon-sign-ram",
+   "file": "icons/sign-ram.webp",
+   "width": 96,
+   "height": 96,
+   "bytes": 6494,
+   "status": "real",
+   "what": "Star sign: Ram",
+   "source": "images/icon-ram.png"
+  },
+  {
+   "id": "icon-sign-bull",
+   "file": "icons/sign-bull.webp",
+   "width": 96,
+   "height": 96,
+   "bytes": 5924,
+   "status": "real",
+   "what": "Star sign: Bull",
+   "source": "images/icon-bull.png"
+  },
+  {
+   "id": "icon-sign-twins",
+   "file": "icons/sign-twins.webp",
+   "width": 96,
+   "height": 96,
+   "bytes": 7350,
+   "status": "real",
+   "what": "Star sign: Twins",
+   "source": "images/icon-twins.png"
+  },
+  {
+   "id": "icon-sign-crab",
+   "file": "icons/sign-crab.webp",
+   "width": 96,
+   "height": 96,
+   "bytes": 7862,
+   "status": "real",
+   "what": "Star sign: Crab",
+   "source": "images/icon-crab.png"
+  },
+  {
+   "id": "icon-sign-lion",
+   "file": "icons/sign-lion.webp",
+   "width": 96,
+   "height": 96,
+   "bytes": 7122,
+   "status": "real",
+   "what": "Star sign: Lion",
+   "source": "images/icon-lion.png"
+  },
+  {
+   "id": "icon-sign-maiden",
+   "file": "icons/sign-maiden.webp",
+   "width": 96,
+   "height": 96,
+   "bytes": 6684,
+   "status": "real",
+   "what": "Star sign: Maiden",
+   "source": "images/icon-maiden.png"
+  },
+  {
+   "id": "icon-sign-scales",
+   "file": "icons/sign-scales.webp",
+   "width": 96,
+   "height": 96,
+   "bytes": 6808,
+   "status": "real",
+   "what": "Star sign: Lady with scales",
+   "source": "images/icon-scales.png"
+  },
+  {
+   "id": "icon-sign-scorpion",
+   "file": "icons/sign-scorpion.webp",
+   "width": 96,
+   "height": 96,
+   "bytes": 6900,
+   "status": "real",
+   "what": "Star sign: Scorpion",
+   "source": "images/icon-scorpion.png"
+  },
+  {
+   "id": "icon-sign-archer",
+   "file": "icons/sign-archer.webp",
+   "width": 96,
+   "height": 96,
+   "bytes": 6790,
+   "status": "real",
+   "what": "Star sign: Archer",
+   "source": "images/icon-archer.png"
+  },
+  {
+   "id": "icon-sign-goat",
+   "file": "icons/sign-goat.webp",
+   "width": 96,
+   "height": 96,
+   "bytes": 8242,
+   "status": "real",
+   "what": "Star sign: Goat",
+   "source": "images/icon-goat.png"
+  },
+  {
+   "id": "icon-sign-water-bearer",
+   "file": "icons/sign-water-bearer.webp",
+   "width": 96,
+   "height": 96,
+   "bytes": 6792,
+   "status": "real",
+   "what": "Star sign: Water-bearer",
+   "source": "images/icon-water-bearer.png"
+  },
+  {
+   "id": "icon-sign-fish",
+   "file": "icons/sign-fish.webp",
+   "width": 96,
+   "height": 96,
+   "bytes": 7806,
+   "status": "real",
+   "what": "Star sign: Fish",
+   "source": "images/icon-fish.png"
+  },
+  {
+   "id": "icon-season-spring",
+   "file": "icons/season-spring.webp",
+   "width": 96,
+   "height": 96,
+   "bytes": 5366,
+   "status": "real",
+   "what": "Season: spring",
+   "source": "images/icon-spring.png"
+  },
+  {
+   "id": "icon-season-summer",
+   "file": "icons/season-summer.webp",
+   "width": 96,
+   "height": 96,
+   "bytes": 7300,
+   "status": "real",
+   "what": "Season: summer",
+   "source": "images/icon-summer.png"
+  },
+  {
+   "id": "icon-season-autumn",
+   "file": "icons/season-autumn.webp",
+   "width": 96,
+   "height": 96,
+   "bytes": 5724,
+   "status": "real",
+   "what": "Season: autumn",
+   "source": "images/icon-autumn.png"
+  },
+  {
+   "id": "icon-season-winter",
+   "file": "icons/season-winter.webp",
+   "width": 96,
+   "height": 96,
+   "bytes": 7382,
+   "status": "real",
+   "what": "Season: winter",
+   "source": "images/icon-winter.png"
+  },
+  {
+   "id": "icon-object-lantern",
+   "file": "icons/object-lantern.webp",
+   "width": 96,
+   "height": 96,
+   "bytes": 4282,
+   "status": "real",
+   "what": "Object: lantern",
+   "source": "images/icon-lantern.png"
+  },
+  {
+   "id": "icon-object-skull",
+   "file": "icons/object-skull.webp",
+   "width": 96,
+   "height": 96,
+   "bytes": 5978,
+   "status": "real",
+   "what": "Object: skull",
+   "source": "images/icon-skull.png"
+  },
+  {
+   "id": "icon-object-key",
+   "file": "icons/object-key.webp",
+   "width": 96,
+   "height": 96,
+   "bytes": 4814,
+   "status": "real",
+   "what": "Object: key",
+   "source": "images/icon-key.png"
+  },
+  {
+   "id": "icon-object-hourglass",
+   "file": "icons/object-hourglass.webp",
+   "width": 96,
+   "height": 96,
+   "bytes": 5256,
+   "status": "real",
+   "what": "Object: hourglass",
+   "source": "images/icon-hourglass.png"
+  },
+  {
+   "id": "icon-omen-comet",
+   "file": "icons/omen-comet.webp",
+   "width": 96,
+   "height": 96,
+   "bytes": 5460,
+   "status": "real",
+   "what": "Omen: Comet",
+   "source": "images/icon-omen-comet.png"
+  },
+  {
+   "id": "icon-omen-southern-cross",
+   "file": "icons/omen-southern-cross.webp",
+   "width": 96,
+   "height": 96,
+   "bytes": 5020,
+   "status": "real",
+   "what": "Omen: Southern Cross",
+   "source": "images/icon-omen-southern-cross.png"
+  },
+  {
+   "id": "icon-omen-hare",
+   "file": "icons/omen-hare.webp",
+   "width": 96,
+   "height": 96,
+   "bytes": 5056,
+   "status": "real",
+   "what": "Omen: hare",
+   "source": "images/icon-omen-hare.png"
+  },
+  {
+   "id": "icon-omen-raven",
+   "file": "icons/omen-raven.webp",
+   "width": 96,
+   "height": 96,
+   "bytes": 5002,
+   "status": "real",
+   "what": "Omen: raven",
+   "source": "images/icon-omen-raven.png"
+  },
+  {
+   "id": "icon-scribe",
+   "file": "icons/scribe.webp",
+   "width": 96,
+   "height": 96,
+   "bytes": 5898,
+   "status": "real",
+   "what": "The third-Scribe counter: the Shadow Scribe",
+   "source": "images/icon-scribe.png"
+  },
+  {
+   "id": "icon-closed-book",
+   "file": "icons/closed-book.webp",
+   "width": 96,
+   "height": 96,
+   "bytes": 5308,
+   "status": "real",
+   "what": "Closed book",
+   "source": "images/icon-closed-book.png"
+  },
+  {
+   "id": "icon-clear-sky",
+   "file": "icons/clear-sky.webp",
+   "width": 96,
+   "height": 96,
+   "bytes": 4500,
+   "status": "real",
+   "what": "Clear Sky",
+   "source": "images/icon-clear-sky.png"
+  },
+  {
+   "id": "icon-quit",
+   "file": "icons/quit.webp",
+   "width": 96,
+   "height": 96,
+   "bytes": 5414,
+   "status": "real",
+   "what": "Quit",
+   "source": "images/icon-quit.png"
+  },
+  {
+   "id": "hero-wide",
+   "file": "hero-wide.webp",
+   "width": 1600,
+   "height": 659,
+   "bytes": 149194,
+   "status": "real",
+   "what": "Shadow Omens: the title beside three cards on a dark green table",
+   "source": "title art"
+  },
+  {
+   "id": "key-art-main",
+   "file": "key-art-main.webp",
+   "width": 1000,
+   "height": 750,
+   "bytes": 206778,
+   "status": "real",
+   "what": "Shadow Omens box art: a card game at midnight, watched by the Shadow Scribe",
+   "source": "AI-Art/box-cover-v1-trim.png"
+  },
+  {
+   "id": "og-image",
+   "file": "og-image.jpg",
+   "width": 1200,
+   "height": 630,
+   "bytes": 173646,
+   "status": "real",
+   "what": "Shadow Omens",
+   "source": "title art"
+  },
+  {
+   "id": "table-texture",
+   "file": "table-texture.webp",
+   "width": 512,
+   "height": 512,
+   "bytes": 4032,
+   "status": "real",
+   "what": "Dark green table cloth (seamless tile)",
+   "source": "images/card-back.png"
+  },
+  {
+   "id": "favicon",
+   "file": "favicon.png",
+   "width": 64,
+   "height": 64,
+   "bytes": 8803,
+   "status": "real",
+   "what": "Site icon: a plague-doctor mask and hat",
+   "source": "images/icon-scribe.png"
+  },
+  {
+   "id": "avatar-1",
+   "file": "avatar-1.webp",
+   "width": 192,
+   "height": 192,
+   "bytes": 15594,
+   "status": "real",
+   "what": "First seat: a silver inkwell",
+   "source": "images/card-back-player-aid.png"
+  },
+  {
+   "id": "avatar-2",
+   "file": "avatar-2.webp",
+   "width": 192,
+   "height": 192,
+   "bytes": 15084,
+   "status": "real",
+   "what": "Second seat: a peacock feather",
+   "source": "images/card-back-clear-sky.png"
+  }
+ ]
+}
