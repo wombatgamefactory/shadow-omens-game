@@ -207,6 +207,10 @@ body[data-busy='1'] .area-centre { cursor: pointer; }
 .tcard { position: relative; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: zoom-in; border-radius: 8px; }
 .tcard:hover .zc { border-color: var(--gold-light); box-shadow: 0 0 0 2px var(--gold-light), 0 4px 10px rgba(0, 0, 0, 0.5); }
 .tcard.is-new { animation: arrive 0.5s ease-out; }
+/* a card you can take this turn: the tick sits on the corner of the strip, clear of the picture and the star sign */
+.tcard.can-take .zc { border-color: var(--gold-light); box-shadow: 0 0 0 2px var(--gold-light), 0 0 12px 1px rgba(232, 202, 120, 0.5); }
+.tcard__tick { position: absolute; left: -8px; top: -7px; z-index: 3; width: 23px; height: 23px; border-radius: 50%; border: 2px solid var(--felt-deep); background: var(--gold-light); pointer-events: none; }
+.tcard__tick::after { content: ''; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px; border: solid var(--ink); border-width: 0 3px 3px 0; transform: rotate(45deg); }
 .tcard.is-target .zc { border-color: var(--gold-light); box-shadow: 0 0 0 4px var(--gold-light), 0 0 22px 4px rgba(232, 202, 120, 0.75); }
 /* nothing ever lies on a picture: the marks sit in the name band (or, on a phone, in the gap under the card) */
 .gain { position: absolute; left: 50%; bottom: 2px; z-index: 3; transform: translateX(-50%); white-space: nowrap; height: 22px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--felt-deep); background: var(--gold-light); color: var(--ink); font: 800 0.82rem/20px var(--font-display); }

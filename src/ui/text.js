@@ -40,10 +40,13 @@ export function previewText(hint) {
   return `Takes ${cardName(hint.taken)}. You gain ${gives(hint.card)} and ${gives(hint.taken)}: ${gain}.${sky}`;
 }
 
-/** The line under the hand when no card is pointed at. */
-export function idleText(myTurn) {
+/** The line under the hand when no card is pointed at. `ticks`: is any table card ticked as one the hand can take? */
+export function idleText(myTurn, ticks = false) {
   if (!myTurn) return '';
-  if (currentLook() === 'symbols') return isTouch() ? 'Tap a card to see what it would take. Tap it again to play it.' : 'Point at a card to see what it would take.';
+  if (currentLook() === 'symbols') {
+    const table = ticks ? 'You can take any card with a tick.' : 'You can\'t take anything this turn.';
+    return `${table} ${isTouch() ? 'Tap a card in your hand to see what it does, and again to play it.' : 'Point at a card in your hand to see what it does.'}`;
+  }
   return isTouch() ? 'Tap a card, then tap it again to play it.' : 'Read the pictures, then play a card.';
 }
 

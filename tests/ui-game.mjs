@@ -10,7 +10,7 @@ import { createController } from '../src/kit/controller.js';
 import { makeVm } from '../src/kit/viewmodel.js';
 import { boardFromState, reduceBoard, buildFrames, sameBoard, FILL_ORDER } from '../src/ui/board.js';
 import { previewCard } from '../src/ui/preview.js';
-import { previewText, lineLabel, tiebreakText, handEndText } from '../src/ui/text.js';
+import { previewText, idleText, lineLabel, tiebreakText, handEndText } from '../src/ui/text.js';
 import { faceHtml, bigHtml, cardLabel, gives, symbolsText } from '../src/ui/cards.js';
 import { tableHtml, handBoxHtml, sideHtml, dealEndPanel, statusText } from '../src/ui/components.js';
 import { howToPlayHtml, extraFieldsHtml, readExtras, syncExtras } from '../src/ui/landing.js';
@@ -24,7 +24,7 @@ import {
 const { check, done } = suite('ui-game');
 const BAD = /undefined|NaN|\[object/;
 /** Any season, object or omen named in markup: a word, an icon id or a strip class. No card title holds one. */
-const NAMES_A_SYMBOL = /\b(spring|summer|autumn|winter|lantern|skull|key|hourglass|comet|southern cross|hare|raven)s?\b|icon-(sign|season|object|omen)-|icons\/(sign|season|object|omen)-|zc__strip|zc--symbols/i;
+const NAMES_A_SYMBOL = /\b(spring|summer|autumn|winter|lantern|skull|key|hourglass|comet|southern cross|hare|raven)s?\b|icon-(sign|season|object|omen)-|icons\/(sign|season|object|omen)-|zc__strip|zc--symbols|can-take|tcard__tick|you can take it/i;
 
 // ---------- art ----------
 {
@@ -123,7 +123,7 @@ const staged = () => position({ hands: [['1', '6', '10', '14', '18'], ['3', '7',
 // ---------- the screens: what may be named, the Quit button, the Scribes ----------
 const vmOf = (ctl, extra = {}) => makeVm({ ctl, ui: { selected: null, preview: null, note: '', panels: {}, options: {}, frame: null, modal: null, endClosed: false }, board: boardFromState(ctl.state, ctl.humanSeats), log: ctl.log.map((l) => ({ text: l.text, kind: 'info' })), ...extra });
 {
-  let decisions = 0; let named = ''; let hidden = ''; let quit = ''; let strayCaught = '';
+  let decisions = 0; let named = ''; let hidden = ''; let quit = ''; let strayCaught = ''; let ticks = 0; let bare = 0; let wrong = '';
   for (let g = 0; g < 8; g++) {
     const ctl = createController({ seats: [{ type: 'human', name: 'Charles' }, { type: 'easy', name: 'Loretta' }], seed: 40 + g, autoPlayForced: false });
     while (!ctl.isFinished()) {
@@ -142,10 +142,21 @@ const vmOf = (ctl, extra = {}) => makeVm({ ctl, ui: { selected: null, preview: n
       for (const m of sideHtml(vm).matchAll(/data-face="(card-\d\d)"/g)) if (!caught.has(m[1]) && !strayCaught) strayCaught = m[1];
       const keep = scorePile(st.piles[0]).total;
       if (!st.quit[0] && !handBoxHtml(vm).includes(`<span>Quit and keep ${keep}</span>`) && !quit) quit = `keep ${keep}`;
+      setLook('symbols');
+      const ticked = (v) => [...tableHtml(v).matchAll(/class="tcard[^"]*can-take" data-table="(\d+)"[^>]*You can take it\./g)].map((m) => m[1]).sort().join();
+      const could = st.table.filter((t) => st.hands[0].some((c) => signOf(c) === signOf(t))).sort().join();
+      if (ticked(vm) !== could && !wrong) wrong = `decision ${decisions}: ticked ${ticked(vm)}, could take ${could}`;
+      if (tableHtml({ ...vm, myTurn: false }).includes('can-take') && !wrong) wrong = `decision ${decisions}: ticked out of turn`;
+      if (could) ticks++; else bare++;
       ctl.play(getValidActions(st)[decisions % 3]);
     }
   }
   check('pictures: across 8 games the table, hand and log name no season, object or omen', decisions > 100 && !named, `${decisions} decisions; ${named}`);
+  check('ticks, symbols: on your turn exactly the table cards your hand can take are ticked, and none out of turn', ticks > 50 && bare > 0 && !wrong, `${ticks} turns with a take, ${bare} without; ${wrong}`);
+  setLook('symbols');
+  check('ticks, symbols: the line under the hand explains the ticks, or says nothing can be taken', /any card with a tick/.test(idleText(true, true)) && /can't take anything/.test(idleText(true, false)) && idleText(false, true) === '');
+  setLook('pictures');
+  check('ticks, pictures: the line under the hand is the same whether or not a card can be taken', idleText(true, true) === idleText(true, false) && !/tick|take/i.test(idleText(true, true)));
   check('secrets: the rival\'s hand and the deck are never in the table, hand or panels', !hidden, hidden);
   check('panels: only caught cards are filed in the players\' panels', !strayCaught, strayCaught);
   check('quit: the button says what you keep', !quit, quit);

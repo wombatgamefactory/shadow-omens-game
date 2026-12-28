@@ -23,7 +23,7 @@ const { check, done } = suite('ui-game-browser');
 const part = partFilter();
 
 /** Any season, object or omen named in markup: a word, an icon or a strip class. No card title holds one. */
-const NAMES_A_SYMBOL = /\b(spring|summer|autumn|winter|lantern|skull|key|hourglass|comet|southern cross|hare|raven)s?\b|icon-(sign|season|object|omen)-|icons\/(sign|season|object|omen)-|zc__strip|zc--symbols|data-cards="symbols"/i;
+const NAMES_A_SYMBOL = /\b(spring|summer|autumn|winter|lantern|skull|key|hourglass|comet|southern cross|hare|raven)s?\b|icon-(sign|season|object|omen)-|icons\/(sign|season|object|omen)-|zc__strip|zc--symbols|data-cards="symbols"|can-take|tcard__tick|you can take it/i;
 
 const chromium = await requireChromium('ui-game-browser');
 const { base: BASE, close } = await serveRepo(ROOT);
@@ -166,17 +166,18 @@ if (part('plant')) {
   const PLANTS = [
     ['a label that names the symbols', 'return look === \'symbols\' ? `${cardName(card)}: ${symbolsText(card)}` : cardName(card);', 'return `${cardName(card)}: ${symbolsText(card)}`;'],
     ['a strip drawn but hidden from sight', '${look === \'symbols\' ? stripHtml(card) : \'\'}', '${stripHtml(card)}'],
+    ['the ticks shown with the pictures only', 'look === \'symbols\' && vm.myTurn', 'vm.myTurn', 'src/ui/components.js'],
   ];
-  for (const [what, from, to] of PLANTS) {
+  for (const [what, from, to, where = 'src/ui/cards.js'] of PLANTS) {
     const site = fs.mkdtempSync(path.join(os.tmpdir(), 'shadow-omens-plant-'));
     copyTree(ROOT, site);
-    const file = path.join(site, 'src/ui/cards.js');
+    const file = path.join(site, where);
     const source = fs.readFileSync(file, 'utf8');
     fs.writeFileSync(file, source.replace(from, to));
     const srv = await serveRepo(site);
     const page = await newPage();
     await start(page, { base: srv.base, seed: 5, look: 'pictures' });
-    const found = await sweep(page, mirrorOf(5), { limit: 2, hover: 0 });
+    const found = await sweep(page, mirrorOf(5), { limit: 4, hover: 0 });
     check(`planted leak (${what}): the pictures-only check catches it`, source.includes(from) && !!found.named, found.named.slice(0, 80) || 'nothing found');
     await page.context().close();
     srv.close();
@@ -204,7 +205,12 @@ if (part('switch')) {
   }
   const card = taker();
   const takes = st.table.find((t) => signOf(t) === signOf(card));
+  const canTake = st.table.filter((t) => st.hands[0].some((c) => signOf(c) === signOf(t))).sort().join();
+  const ticked = () => page.$$eval('.tcard.can-take', (els) => els.filter((e) => e.querySelector('.tcard__tick').getBoundingClientRect().width > 15).map((e) => e.dataset.table).sort().join());
+  const atRest = await ticked();
+  check('ticks, symbols: every card you can take is ticked before you point at anything', atRest === canTake && canTake !== '', `${atRest} v ${canTake}`);
   await page.locator(`.hand .card[data-card="${card}"]`).hover();
+  check('ticks, symbols: they stay while you point at a card', (await ticked()) === canTake);
   const symbols = await page.evaluate(() => ({ target: [...document.querySelectorAll('.tcard.is-target')].map((e) => e.dataset.table), line: document.querySelector('#preview').textContent }));
   check('hint, symbols: pointing at a hand card marks the table card it takes and says what it adds', symbols.target.join() === takes && symbols.line.startsWith(`Takes ${cardName(takes)}.`) && /points?|no new points/.test(symbols.line), JSON.stringify(symbols));
   const before = { places: await places(), hand: (await pageHand(page)).join(), status: await page.textContent('.statusbar__now') };
@@ -213,7 +219,7 @@ if (part('switch')) {
   check('switch: the same turn, the same hand and every card in the same place', JSON.stringify(before) === JSON.stringify(after), JSON.stringify([before, after]));
   check('switch: with pictures only no strip and no symbol is left in the page, for eyes or screen readers', (await page.locator('.zc__strip:not(.thumb .zc__strip)').count()) === 0 && !NAMES_A_SYMBOL.test(await openMarkup(page)) && (await page.getAttribute('[data-look-switch=pictures]', 'aria-pressed')) === 'true');
   await page.locator(`.hand .card[data-card="${card}"]`).hover();
-  const pictures = await page.evaluate(() => ({ marks: document.querySelectorAll('.tcard.is-target, .gain').length, line: document.querySelector('#preview').textContent }));
+  const pictures = await page.evaluate(() => ({ marks: document.querySelectorAll('.tcard.is-target, .gain, .can-take, .tcard__tick').length, line: document.querySelector('#preview').textContent }));
   check('hint, pictures: nothing is marked and only the card pointed at is named', pictures.marks === 0 && pictures.line === `${cardName(card)}. Click to play it.`, JSON.stringify(pictures));
   check('switch: the choice is remembered in the browser', (await page.evaluate(() => localStorage.getItem('shadow-omens-cards'))) === 'pictures');
   await page.locator(`.hand .card[data-card="${card}"]`).click();
@@ -357,6 +363,8 @@ if (part('cover')) {
           check(`${tag}: nothing lies on a picture in the hand or on the table (${when})`, r.pictures === st.table.length + st.hands[0].length && r.found.length === 0, `${r.pictures} pictures; ${r.found.slice(0, 4).join(', ')}`);
         };
         await clear('at rest');
+        const idle = await page.evaluate(() => { const e = document.querySelector('#preview'); return { over: e.scrollHeight - e.clientHeight, text: e.textContent }; });
+        check(`${tag}: the line under the hand is not cut off`, idle.over <= 1 && idle.text !== '', JSON.stringify(idle));
         const card = page.locator(`.hand .card[data-card="${taker}"]`);
         if (touch) await card.tap();
         else await card.hover();

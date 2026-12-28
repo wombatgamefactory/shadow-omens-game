@@ -45,7 +45,7 @@ export function heroHtml() {
 
 const CHOICES = [
   { value: 'pictures', title: 'Pictures only', text: 'The full experience. Read each picture yourself: its season, its object and any hidden omen. No hints before you play.' },
-  { value: 'symbols', title: 'With symbols', text: 'A strip down each card names its star sign, season, object and omen, and a hint shows what a card would take. Easier to learn.' },
+  { value: 'symbols', title: 'With symbols', text: 'A strip down each card names its star sign, season, object and omen, and a tick marks every card you can take. Easier to learn.' },
 ];
 
 export function extraFieldsHtml() {

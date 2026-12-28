@@ -18,7 +18,7 @@ function showHint(root) {
   const line = root.querySelector('#preview');
   if (!line) return;
   if (!shownHint) {
-    if (!line.classList.contains('preview--on')) line.textContent = idleText(!!root.querySelector('.handbox.is-turn'));
+    if (!line.classList.contains('preview--on')) line.textContent = idleText(!!root.querySelector('.handbox.is-turn'), !!root.querySelector('.tcard.can-take'));
     return;
   }
   if (currentLook() !== 'symbols' || !shownHint.taken) return;

@@ -73,15 +73,20 @@ function scorelineHtml(vm) {
 
 // ---------- the table ----------
 
-function tableCard(card, look, cls = '') {
-  return `<button type="button" class="tcard${cls ? ` ${cls}` : ''}" data-table="${card}" data-look="${card}" data-lookkey="table:${card}" data-zoom="${card}" aria-label="${esc(cardLabel(card, look))}. Look closer">${faceHtml(card, { look })}</button>`;
+/** The table cards the hand on show could take this turn, from the engine's own hints. Never with the pictures only. */
+function takeable(vm, look) {
+  return new Set(look === 'symbols' && vm.myTurn ? [...vm.hints.values()].map((h) => h && h.taken).filter(Boolean) : []);
 }
 
-function placeHtml(vm, i, look, tail) {
+function tableCard(card, look, { cls = '', can = false } = {}) {
+  return `<button type="button" class="tcard${cls ? ` ${cls}` : ''}${can ? ' can-take' : ''}" data-table="${card}" data-look="${card}" data-lookkey="table:${card}" data-zoom="${card}" aria-label="${esc(cardLabel(card, look))}.${can ? ' You can take it.' : ''} Look closer">${faceHtml(card, { look })}${can ? '<span class="tcard__tick" aria-hidden="true"></span>' : ''}</button>`;
+}
+
+function placeHtml(vm, i, look, tail, can) {
   const b = vm.board;
   const card = b.slots[i];
   const st = b.stage && b.stage.slot === i ? b.stage : null;
-  let inner = card ? tableCard(card, look, st && st.kind === 'lay' ? 'is-new' : '') : '';
+  let inner = card ? tableCard(card, look, { cls: st && st.kind === 'lay' ? 'is-new' : '', can: can.has(card) }) : '';
   let cls = card ? '' : ' is-empty';
   if (st) {
     const who = `<span class="chip-who">${esc(vm.names[st.seat])} ${verbs(vm.names[st.seat], st.kind === 'take' ? 'takes' : 'plays', st.kind === 'take' ? 'take' : 'play')}</span>`;
@@ -128,7 +133,8 @@ export function tableHtml(vm) {
   const b = vm.board;
   const look = currentLook();
   const last = Math.max(-1, ...b.slots.map((c, i) => (c || (b.stage && b.stage.slot === i) ? RANK[i] : -1)));
-  const places = b.slots.map((_, i) => placeHtml(vm, i, look, RANK[i] > last)).join('');
+  const can = takeable(vm, look);
+  const places = b.slots.map((_, i) => placeHtml(vm, i, look, RANK[i] > last, can)).join('');
   const drawing = b.stage && b.stage.kind === 'draw' ? `<span class="deck__fly deck__fly--${b.stage.seat === vm.me ? 'me' : 'rival'}">${cardBackImg('deck__card')}</span>` : '';
   const hand = Math.min(b.handNo + 1, 4);
   const danger = b.scribes >= 2 && b.phase !== 'over';
